@@ -364,7 +364,7 @@ Jubilación por Edad · Jubilación por Años de Servicio · Pensión por Invali
 
 Genera datos **determinísticos y realistas** (nada de `Math.random` en render; genera arreglos estáticos o con semilla fija):
 
-- **80 afiliados** con nombres hondureños reales-plausibles (Ej: María Elena Zelaya Cruz, José Ramón Mejía Andino, Karla Patricia Discua Fonseca…), identidades coherentes con el departamento, instituciones del Poder Ejecutivo (Secretaría de Educación, Secretaría de Salud, Secretaría de Finanzas, SEDESOL, SEDUC, Secretaría de Seguridad, INPREMA, etc.), salarios entre L 12,000 y L 78,000, años de servicio 3–38.
+- **80 afiliados** con nombres hondureños reales-plausibles (Ej: María Elena Zelaya Cruz, José Ramón Mejía Andino, Karla Patricia Discua Fonseca…), identidades coherentes con el departamento, centros de trabajo del sistema educativo (Secretaría de Educación, Dirección Departamental de Educación, Instituto Central Vicente Cáceres, Escuela Normal Mixta Pedro Nufio, UPNFM, INPREMA, etc.) y cargos del magisterio (Docente de Educación Básica, Docente de Educación Media, Director(a) de Centro Educativo, Supervisor(a) Escolar…), salarios entre L 12,000 y L 78,000, años de servicio 3–38.
 - **120 expedientes** con entre 4 y 22 documentos cada uno.
 - **95 trámites** repartidos entre todos los estados, con SLA variados (unos 12 en rojo/vencidos, unos 20 en ámbar).
 - **40 cajas**, **28 lotes** con pasos de ruta en distintas etapas.

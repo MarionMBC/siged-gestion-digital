@@ -65,37 +65,42 @@ export const MUNICIPIOS: Record<string, string[]> = {
   Yoro: ["Yoro", "El Progreso", "Olanchito"],
 };
 
+/**
+ * Centros de trabajo del afiliado. INPREMA cubre al magisterio, así que son
+ * centros educativos y dependencias del sistema educativo, no secretarías
+ * del Poder Ejecutivo.
+ */
 export const INSTITUCIONES = [
   "Secretaría de Educación",
-  "Secretaría de Salud",
-  "Secretaría de Finanzas",
-  "Secretaría de Seguridad",
-  "Secretaría de Desarrollo Social (SEDESOL)",
-  "Secretaría de Agricultura y Ganadería",
-  "Secretaría de Infraestructura y Transporte",
-  "Secretaría de Gobernación y Justicia",
-  "Secretaría de Trabajo y Seguridad Social",
+  "Dirección Departamental de Educación",
+  "Dirección Municipal de Educación",
+  "Instituto Central Vicente Cáceres",
+  "Escuela Normal Mixta Pedro Nufio",
+  "Instituto Técnico Luis Bográn",
+  "Centro de Educación Básica Ramón Rosa",
+  "Centro de Educación Básica Dionisio de Herrera",
+  "Jardín de Niños Froebel",
+  "Universidad Pedagógica Nacional Francisco Morazán",
+  "Colegio Privado Sagrado Corazón",
   "INPREMA",
-  "Secretaría de Relaciones Exteriores",
-  "Secretaría de Recursos Naturales y Ambiente",
 ] as const;
 
 export const CARGOS = [
+  "Docente de Educación Prebásica",
+  "Docente de Educación Básica I y II Ciclo",
+  "Docente de Educación Básica III Ciclo",
   "Docente de Educación Media",
-  "Docente de Educación Básica",
-  "Enfermera Auxiliar",
-  "Médico General",
-  "Analista Financiero",
-  "Asistente Administrativo",
-  "Oficial de Recursos Humanos",
-  "Contador General",
-  "Técnico en Informática",
-  "Coordinador Departamental",
-  "Jefe de Unidad",
-  "Auxiliar de Servicios Generales",
-  "Inspector de Obras",
-  "Trabajadora Social",
-  "Secretaria Ejecutiva",
+  "Docente de Educación Especial",
+  "Docente de Educación Física",
+  "Docente de Educación de Jóvenes y Adultos",
+  "Docente Universitario",
+  "Director(a) de Centro Educativo",
+  "Subdirector(a) de Centro Educativo",
+  "Orientador(a) Educativo",
+  "Supervisor(a) Escolar",
+  "Coordinador(a) Departamental de Educación",
+  "Bibliotecario(a) Escolar",
+  "Auxiliar de Educación Prebásica",
 ] as const;
 
 export const TIPOS_TRAMITE = [
