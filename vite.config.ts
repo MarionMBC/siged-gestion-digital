@@ -12,4 +12,9 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // Self-hosted deploy (Dokploy/Docker) runs the SSR server with plain Node, so pin the
+  // Node preset instead of the package default (`cloudflare-module`, a Workers bundle that
+  // `node` cannot run). Output: `.output/server/index.mjs`.
+  // Lovable's own build ignores this — its sandbox branch forces `cloudflare-module`.
+  nitro: { preset: "node-server" },
 });
