@@ -79,17 +79,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "SIGED · Gestión de Expedientes Digitales | INJUPEM" },
+      { title: "SIGED · Gestión de Expedientes Digitales | INPREMA" },
       {
         name: "description",
         content:
-          "Plataforma institucional de expediente digital, trámites y trazabilidad documental del INJUPEM, Honduras.",
+          "Plataforma institucional de expediente digital, trámites y trazabilidad documental del INPREMA, Honduras.",
       },
-      { name: "author", content: "INJUPEM" },
+      { name: "author", content: "INPREMA" },
       { property: "og:title", content: "SIGED · Gestión de Expedientes Digitales" },
       {
         property: "og:description",
-        content: "Expediente digital, trámites y trazabilidad documental para el INJUPEM.",
+        content: "Expediente digital, trámites y trazabilidad documental para el INPREMA.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

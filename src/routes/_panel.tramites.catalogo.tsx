@@ -9,12 +9,12 @@ import { useDatosStore } from "@/store/datosStore";
 export const Route = createFileRoute("/_panel/tramites/catalogo")({
   head: () => ({
     meta: [
-      { title: "Catálogo de trámites · SIGED INJUPEM" },
+      { title: "Catálogo de trámites · SIGED INPREMA" },
       {
         name: "description",
         content: "Tipos de trámite institucional, plazos y requisitos exigidos.",
       },
-      { property: "og:title", content: "Catálogo de trámites · SIGED INJUPEM" },
+      { property: "og:title", content: "Catálogo de trámites · SIGED INPREMA" },
       {
         property: "og:description",
         content: "Tipos de trámite institucional, plazos y requisitos exigidos.",

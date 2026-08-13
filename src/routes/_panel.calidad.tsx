@@ -15,9 +15,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_panel/calidad")({
   head: () => ({
     meta: [
-      { title: "Control de calidad · SIGED INJUPEM" },
+      { title: "Control de calidad · SIGED INPREMA" },
       { name: "description", content: "Revisión de folios digitalizados y reprocesos." },
-      { property: "og:title", content: "Control de calidad · SIGED INJUPEM" },
+      { property: "og:title", content: "Control de calidad · SIGED INPREMA" },
       { property: "og:description", content: "Revisión de folios digitalizados y reprocesos." },
     ],
   }),

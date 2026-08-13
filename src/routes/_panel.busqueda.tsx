@@ -14,9 +14,9 @@ import { useDatosStore } from "@/store/datosStore";
 export const Route = createFileRoute("/_panel/busqueda")({
   head: () => ({
     meta: [
-      { title: "Búsqueda avanzada · SIGED INJUPEM" },
+      { title: "Búsqueda avanzada · SIGED INPREMA" },
       { name: "description", content: "Consulta transversal de afiliados, expedientes y trámites." },
-      { property: "og:title", content: "Búsqueda avanzada · SIGED INJUPEM" },
+      { property: "og:title", content: "Búsqueda avanzada · SIGED INPREMA" },
       {
         property: "og:description",
         content: "Consulta transversal de afiliados, expedientes y trámites.",

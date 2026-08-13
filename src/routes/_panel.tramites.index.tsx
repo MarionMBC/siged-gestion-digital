@@ -14,9 +14,9 @@ import { useFiltrosStore } from "@/store/filtrosStore";
 export const Route = createFileRoute("/_panel/tramites/")({
   head: () => ({
     meta: [
-      { title: "Trámites · SIGED INJUPEM" },
+      { title: "Trámites · SIGED INPREMA" },
       { name: "description", content: "Seguimiento de las solicitudes en curso." },
-      { property: "og:title", content: "Trámites · SIGED INJUPEM" },
+      { property: "og:title", content: "Trámites · SIGED INPREMA" },
       { property: "og:description", content: "Seguimiento de las solicitudes en curso." },
     ],
   }),

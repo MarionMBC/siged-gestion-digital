@@ -68,7 +68,7 @@ export function DialogoAltaAfiliado() {
       municipio: datos.municipio,
       direccion: "Dirección registrada en ventanilla",
       telefono: datos.telefono || "+504 0000-0000",
-      correo: datos.correo || "sin.correo@injupem.gob.hn",
+      correo: datos.correo || "sin.correo@inprema.gob.hn",
       beneficiarios: [],
       completitudExpediente: 20,
     };

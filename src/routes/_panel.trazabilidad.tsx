@@ -17,9 +17,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_panel/trazabilidad")({
   head: () => ({
     meta: [
-      { title: "Trazabilidad · SIGED INJUPEM" },
+      { title: "Trazabilidad · SIGED INPREMA" },
       { name: "description", content: "Recorrido completo de cada expediente documental." },
-      { property: "og:title", content: "Trazabilidad · SIGED INJUPEM" },
+      { property: "og:title", content: "Trazabilidad · SIGED INPREMA" },
       { property: "og:description", content: "Recorrido completo de cada expediente documental." },
     ],
   }),

@@ -18,7 +18,7 @@ export function HojaDocumento({ documento }: { documento: Documento }) {
         SG
       </text>
       <text x="150" y="76" fontSize="20" fill="hsl(var(--foreground))">
-        INJUPEM · Expediente digital
+        INPREMA · Expediente digital
       </text>
       <text x="150" y="104" fontSize="14" fill="hsl(var(--muted-foreground))">
         {documento.tipoDocumental}

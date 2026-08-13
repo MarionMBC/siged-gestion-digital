@@ -18,9 +18,9 @@ const POR_PAGINA = 10;
 export const Route = createFileRoute("/_panel/afiliados/")({
   head: () => ({
     meta: [
-      { title: "Afiliados · SIGED INJUPEM" },
+      { title: "Afiliados · SIGED INPREMA" },
       { name: "description", content: DESCRIPCION },
-      { property: "og:title", content: "Afiliados · SIGED INJUPEM" },
+      { property: "og:title", content: "Afiliados · SIGED INPREMA" },
       { property: "og:description", content: DESCRIPCION },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

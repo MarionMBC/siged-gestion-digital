@@ -30,9 +30,9 @@ import { formatearDuracion } from "@/lib/formato";
 export const Route = createFileRoute("/_panel/admin/catalogos")({
   head: () => ({
     meta: [
-      { title: "Catálogos maestros · SIGED INJUPEM" },
+      { title: "Catálogos maestros · SIGED INPREMA" },
       { name: "description", content: "Parámetros institucionales: trámites, estaciones, territorio y documentos." },
-      { property: "og:title", content: "Catálogos maestros · SIGED INJUPEM" },
+      { property: "og:title", content: "Catálogos maestros · SIGED INPREMA" },
       {
         property: "og:description",
         content: "Parámetros institucionales: trámites, estaciones, territorio y documentos.",

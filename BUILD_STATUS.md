@@ -1,6 +1,6 @@
 # SIGED — Estado de construcción
 
-Sistema Integral de Gestión de Expedientes Digitales · INJUPEM
+Sistema Integral de Gestión de Expedientes Digitales · INPREMA
 
 > Nota técnica: el proyecto usa **TanStack Router** (enrutado por archivos en `src/routes/`)
 > en lugar de react-router-dom, y **Tailwind v4** con tokens en `src/styles.css`

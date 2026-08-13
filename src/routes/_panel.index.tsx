@@ -26,9 +26,9 @@ const DESCRIPCION =
 export const Route = createFileRoute("/_panel/")({
   head: () => ({
     meta: [
-      { title: "Panel de control · SIGED INJUPEM" },
+      { title: "Panel de control · SIGED INPREMA" },
       { name: "description", content: DESCRIPCION },
-      { property: "og:title", content: "Panel de control · SIGED INJUPEM" },
+      { property: "og:title", content: "Panel de control · SIGED INPREMA" },
       { property: "og:description", content: DESCRIPCION },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

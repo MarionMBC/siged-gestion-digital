@@ -21,9 +21,9 @@ import { useDatosStore } from "@/store/datosStore";
 export const Route = createFileRoute("/_panel/archivo/")({
   head: () => ({
     meta: [
-      { title: "Archivo físico · SIGED INJUPEM" },
+      { title: "Archivo físico · SIGED INPREMA" },
       { name: "description", content: "Cajas, estantes y ubicación de expedientes." },
-      { property: "og:title", content: "Archivo físico · SIGED INJUPEM" },
+      { property: "og:title", content: "Archivo físico · SIGED INPREMA" },
       { property: "og:description", content: "Cajas, estantes y ubicación de expedientes." },
     ],
   }),

@@ -75,7 +75,7 @@ export const INSTITUCIONES = [
   "Secretaría de Infraestructura y Transporte",
   "Secretaría de Gobernación y Justicia",
   "Secretaría de Trabajo y Seguridad Social",
-  "INJUPEM",
+  "INPREMA",
   "Secretaría de Relaciones Exteriores",
   "Secretaría de Recursos Naturales y Ambiente",
 ] as const;

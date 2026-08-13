@@ -94,7 +94,7 @@ export const NOMBRES_USUARIOS = [
 
 export const PARRAFOS_OCR = [
   "El suscrito Jefe de Recursos Humanos de la Secretaría hace constar que el servidor público mencionado ha laborado de manera ininterrumpida desde la fecha de su nombramiento, devengando el salario base consignado en la planilla institucional correspondiente al periodo indicado.",
-  "Se extiende la presente constancia a solicitud de la parte interesada, para los fines de trámite ante el Instituto Nacional de Jubilaciones y Pensiones de los Empleados del Poder Ejecutivo, en la ciudad de Tegucigalpa, municipio del Distrito Central.",
-  "Las aportaciones registradas corresponden al descuento mensual practicado sobre el salario ordinario, conforme a lo establecido en la Ley del INJUPEM y su reglamento, sin registrar periodos de mora ni suspensión de cotización durante el tiempo de servicio acreditado.",
+  "Se extiende la presente constancia a solicitud de la parte interesada, para los fines de trámite ante el Instituto Nacional de Previsión del Magisterio, en la ciudad de Tegucigalpa, municipio del Distrito Central.",
+  "Las aportaciones registradas corresponden al descuento mensual practicado sobre el salario ordinario, conforme a lo establecido en la Ley del INPREMA y su reglamento, sin registrar periodos de mora ni suspensión de cotización durante el tiempo de servicio acreditado.",
   "Habiendo revisado el expediente administrativo y verificado el cumplimiento de los requisitos legales exigidos, esta Dirección emite dictamen favorable para la continuación del trámite en la etapa de resolución correspondiente.",
 ];

@@ -1,4 +1,4 @@
-# SIGED — Sistema Integral de Gestión de Expedientes Digitales (INJUPEM)
+# SIGED — Sistema Integral de Gestión de Expedientes Digitales (INPREMA)
 
 Frontend completo de demostración, sin backend: todos los datos son simulados en memoria y el estado vive en el navegador. 47 pantallas, español de Honduras, Lempiras, modo claro/oscuro.
 

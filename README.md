@@ -4,9 +4,9 @@
 
 # 🎯 MISIÓN
 
-Vas a construir **SIGED — Sistema Integral de Gestión de Expedientes Digitales**, el frontend completo, funcional y de nivel producción de una plataforma institucional de gestión documental, expediente digital y trazabilidad de trámites para **INJUPEM** (Instituto Nacional de Jubilaciones y Pensiones de los Empleados del Poder Ejecutivo — Honduras).
+Vas a construir **SIGED — Sistema Integral de Gestión de Expedientes Digitales**, el frontend completo, funcional y de nivel producción de una plataforma institucional de gestión documental, expediente digital y trazabilidad de trámites para **INPREMA** (Instituto Nacional de Previsión del Magisterio — Honduras).
 
-Este frontend se usará para **presentar la propuesta ante las autoridades de INJUPEM**. Debe verse como un producto real ya terminado: elegante, sobrio, institucional, denso en información pero impecablemente ordenado. Nada de placeholders, nada de "Lorem ipsum", nada de pantallas vacías. Cada pantalla debe tener datos realistas y comportamiento real.
+Este frontend se usará para **presentar la propuesta ante las autoridades de INPREMA**. Debe verse como un producto real ya terminado: elegante, sobrio, institucional, denso en información pero impecablemente ordenado. Nada de placeholders, nada de "Lorem ipsum", nada de pantallas vacías. Cada pantalla debe tener datos realistas y comportamiento real.
 
 **Nivel de referencia visual:** Linear, Vercel Dashboard, Stripe Dashboard, Notion — pero con gravedad institucional de gobierno. Sobrio, no juguetón.
 
@@ -170,7 +170,7 @@ Mapea **todos** estos tokens en `tailwind.config.ts` (incluidos `success`, `warn
 # 🧩 SHELL DE LA APLICACIÓN
 
 **Sidebar fija a la izquierda (264px, colapsable a 68px, fondo `sidebar-background`):**
-- Cabecera con el escudo/marca: bloque cuadrado con las iniciales **IJ** sobre `accent`, al lado "SIGED" en Sora 600 y debajo "INJUPEM" en 11px `sidebar-foreground/70`.
+- Cabecera con el escudo/marca: bloque cuadrado con las iniciales **IJ** sobre `accent`, al lado "SIGED" en Sora 600 y debajo "INPREMA" en 11px `sidebar-foreground/70`.
 - Navegación agrupada con títulos de sección en 10px mayúsculas espaciadas:
   - **PRINCIPAL**: Panel de Control, Búsqueda Global
   - **GESTIÓN**: Afiliados, Expedientes, Trámites, Ventanilla
@@ -349,7 +349,7 @@ interface Usuario {
 }
 ```
 
-**Catálogo de trámites de INJUPEM (usar estos exactamente):**
+**Catálogo de trámites de INPREMA (usar estos exactamente):**
 Jubilación por Edad · Jubilación por Años de Servicio · Pensión por Invalidez · Pensión por Sobrevivencia · Devolución de Aportaciones · Préstamo Personal · Préstamo Hipotecario · Auxilio Fúnebre · Constancia de Afiliación · Constancia de No Cotización · Actualización de Beneficiarios · Reintegro al Sistema
 
 **Roles del sistema:** Administrador del Sistema · Jefe de Archivo · Digitalizador · Analista de Calidad · Analista de Trámites · Oficial de Ventanilla · Auditor Interno · Director Ejecutivo · Consulta
@@ -364,7 +364,7 @@ Jubilación por Edad · Jubilación por Años de Servicio · Pensión por Invali
 
 Genera datos **determinísticos y realistas** (nada de `Math.random` en render; genera arreglos estáticos o con semilla fija):
 
-- **80 afiliados** con nombres hondureños reales-plausibles (Ej: María Elena Zelaya Cruz, José Ramón Mejía Andino, Karla Patricia Discua Fonseca…), identidades coherentes con el departamento, instituciones del Poder Ejecutivo (Secretaría de Educación, Secretaría de Salud, Secretaría de Finanzas, SEDESOL, SEDUC, Secretaría de Seguridad, INJUPEM, etc.), salarios entre L 12,000 y L 78,000, años de servicio 3–38.
+- **80 afiliados** con nombres hondureños reales-plausibles (Ej: María Elena Zelaya Cruz, José Ramón Mejía Andino, Karla Patricia Discua Fonseca…), identidades coherentes con el departamento, instituciones del Poder Ejecutivo (Secretaría de Educación, Secretaría de Salud, Secretaría de Finanzas, SEDESOL, SEDUC, Secretaría de Seguridad, INPREMA, etc.), salarios entre L 12,000 y L 78,000, años de servicio 3–38.
 - **120 expedientes** con entre 4 y 22 documentos cada uno.
 - **95 trámites** repartidos entre todos los estados, con SLA variados (unos 12 en rojo/vencidos, unos 20 en ámbar).
 - **40 cajas**, **28 lotes** con pasos de ruta en distintas etapas.
@@ -380,10 +380,10 @@ Todo el estado vive en stores de zustand con acciones reales: crear, editar, apr
 # 🖥️ ESPECIFICACIÓN PANTALLA POR PANTALLA
 
 ## 1. Login (`/login`)
-Pantalla dividida 50/50. Izquierda: panel con gradiente institucional, escudo IJ grande, "SIGED", tagline *"Sistema Integral de Gestión de Expedientes Digitales"*, y tres bullets con iconos (Trazabilidad total · Seguridad certificada · Disponibilidad 24/7). Abajo pie legal "INJUPEM · República de Honduras · v2.0". Derecha: tarjeta centrada con campos Usuario e Identidad/Contraseña, checkbox "Recordar equipo", enlace de recuperación, botón grande, y separador con "Acceso institucional" (botón con icono de escudo). Nota discreta: *"Demo: cualquier credencial funciona"*. Al enviar → estado de carga 900ms → navega a `/login/verificacion`.
+Pantalla dividida 50/50. Izquierda: panel con gradiente institucional, escudo IJ grande, "SIGED", tagline *"Sistema Integral de Gestión de Expedientes Digitales"*, y tres bullets con iconos (Trazabilidad total · Seguridad certificada · Disponibilidad 24/7). Abajo pie legal "INPREMA · República de Honduras · v2.0". Derecha: tarjeta centrada con campos Usuario e Identidad/Contraseña, checkbox "Recordar equipo", enlace de recuperación, botón grande, y separador con "Acceso institucional" (botón con icono de escudo). Nota discreta: *"Demo: cualquier credencial funciona"*. Al enviar → estado de carga 900ms → navega a `/login/verificacion`.
 
 ## 2. Verificación en dos pasos (`/login/verificacion`)
-6 inputs OTP (usa `InputOTP` de shadcn), avance automático, temporizador de reenvío de 60s, "Enviamos un código al correo j••••@injupem.gob.hn". Cualquier código de 6 dígitos entra al sistema.
+6 inputs OTP (usa `InputOTP` de shadcn), avance automático, temporizador de reenvío de 60s, "Enviamos un código al correo j••••@inprema.gob.hn". Cualquier código de 6 dígitos entra al sistema.
 
 ## 3. Panel de Control (`/`)
 El escaparate de la demo. Debe impresionar.
@@ -503,7 +503,7 @@ Layout diferente: header superior horizontal con marca y menú (Inicio · Mis Tr
 - **Mi Perfil:** datos personales editables y beneficiarios.
 
 ## 19. Verificación pública (`/verificar/:codigo`)
-Página sin navegación, centrada, fondo claro institucional. Muestra un **sello verde de "DOCUMENTO AUTÉNTICO"** con icono de escudo, el código verificado en mono, y una tarjeta con: tipo de documento, número, afiliado (parcialmente enmascarado), fecha de emisión, funcionario emisor, hash del documento y sello de tiempo. Pie con el escudo de INJUPEM y aviso legal.
+Página sin navegación, centrada, fondo claro institucional. Muestra un **sello verde de "DOCUMENTO AUTÉNTICO"** con icono de escudo, el código verificado en mono, y una tarjeta con: tipo de documento, número, afiliado (parcialmente enmascarado), fecha de emisión, funcionario emisor, hash del documento y sello de tiempo. Pie con el escudo de INPREMA y aviso legal.
 
 ## 20. 404
 Institucional y elegante: número 404 grande en Sora, mensaje, y botones "Volver al panel" y "Reportar problema".

@@ -50,7 +50,7 @@ export function DialogoNuevaCaja() {
       capacidad: Number(capacidad) || 50,
       ocupacion: 0,
       estado: "disponible",
-      codigoQR: `INJUPEM|${id}`,
+      codigoQR: `INPREMA|${id}`,
     };
     agregarCaja(caja);
     registrarAuditoria({

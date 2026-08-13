@@ -14,9 +14,9 @@ import { CalendarDays, Coins, FileStack, Percent } from "lucide-react";
 export const Route = createFileRoute("/_panel/afiliados/$id")({
   head: () => ({
     meta: [
-      { title: "Ficha del afiliado · SIGED INJUPEM" },
+      { title: "Ficha del afiliado · SIGED INPREMA" },
       { name: "description", content: "Ficha 360 del afiliado: datos, aportaciones y trámites." },
-      { property: "og:title", content: "Ficha del afiliado · SIGED INJUPEM" },
+      { property: "og:title", content: "Ficha del afiliado · SIGED INPREMA" },
       {
         property: "og:description",
         content: "Ficha 360 del afiliado: datos, aportaciones y trámites.",

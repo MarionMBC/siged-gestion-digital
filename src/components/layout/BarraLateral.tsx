@@ -32,7 +32,7 @@ export function BarraLateral() {
             <span className="block truncate font-display text-sm font-semibold text-sidebar-foreground">
               SIGED
             </span>
-            <span className="block truncate text-[11px] text-muted-foreground">INJUPEM</span>
+            <span className="block truncate text-[11px] text-muted-foreground">INPREMA</span>
           </span>
         )}
       </div>

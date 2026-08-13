@@ -10,7 +10,7 @@ function correoDe(nombre: string): string {
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
-  return `${inicial}${apellido}@injupem.gob.hn`;
+  return `${inicial}${apellido}@inprema.gob.hn`;
 }
 
 export function generarUsuarios(): Usuario[] {
@@ -40,7 +40,7 @@ export const USUARIO_SESION: Usuario =
     id: "USR-001",
     nombre: "Ing. Rodolfo Rodríguez Paz",
     identidad: "0801-1978-01234",
-    correo: "rrodriguez@injupem.gob.hn",
+    correo: "rrodriguez@inprema.gob.hn",
     rol: "Administrador del Sistema",
     sede: "Tegucigalpa",
     estado: "activo",

@@ -40,7 +40,7 @@ export function BarraSuperior() {
         </SheetTrigger>
         <SheetContent side="left" className="w-72 overflow-y-auto p-0">
           <SheetTitle className="border-b border-border px-4 py-4 font-display text-sm">
-            SIGED · INJUPEM
+            SIGED · INPREMA
           </SheetTitle>
           <nav aria-label="Navegación móvil" className="px-2.5 py-4">
             {NAVEGACION.map((grupo) => (

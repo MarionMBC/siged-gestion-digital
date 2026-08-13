@@ -19,9 +19,9 @@ import { SEDES } from "@/data/catalogos";
 export const Route = createFileRoute("/_panel/digitalizacion/")({
   head: () => ({
     meta: [
-      { title: "Digitalización · SIGED INJUPEM" },
+      { title: "Digitalización · SIGED INPREMA" },
       { name: "description", content: "Lotes de escaneo, indexación y control de avance." },
-      { property: "og:title", content: "Digitalización · SIGED INJUPEM" },
+      { property: "og:title", content: "Digitalización · SIGED INPREMA" },
       { property: "og:description", content: "Lotes de escaneo, indexación y control de avance." },
     ],
   }),

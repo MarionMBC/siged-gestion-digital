@@ -19,12 +19,12 @@ import { useDatosStore } from "@/store/datosStore";
 export const Route = createFileRoute("/_panel/portal")({
   head: () => ({
     meta: [
-      { title: "Portal del afiliado · SIGED INJUPEM" },
+      { title: "Portal del afiliado · SIGED INPREMA" },
       {
         name: "description",
         content: "Consulta pública del estado de un trámite con número de solicitud e identidad.",
       },
-      { property: "og:title", content: "Portal del afiliado · SIGED INJUPEM" },
+      { property: "og:title", content: "Portal del afiliado · SIGED INPREMA" },
       {
         property: "og:description",
         content: "Consulta pública del estado de un trámite con número de solicitud e identidad.",
@@ -144,7 +144,7 @@ function Pagina() {
                       </span>
                     </div>
                   </div>
-                  <QrCode valor={`INJUPEM|${resultado.id}`} tamano={92} />
+                  <QrCode valor={`INPREMA|${resultado.id}`} tamano={92} />
                 </div>
 
                 <div className="mt-5 border-t border-border pt-5">

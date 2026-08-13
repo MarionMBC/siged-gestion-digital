@@ -15,9 +15,9 @@ import { useSesionStore } from "@/store/sesionStore";
 export const Route = createFileRoute("/_panel/digitalizacion/$id")({
   head: () => ({
     meta: [
-      { title: "Detalle de lote · SIGED INJUPEM" },
+      { title: "Detalle de lote · SIGED INPREMA" },
       { name: "description", content: "Hoja de ruta y avance del lote de digitalización." },
-      { property: "og:title", content: "Detalle de lote · SIGED INJUPEM" },
+      { property: "og:title", content: "Detalle de lote · SIGED INPREMA" },
       { property: "og:description", content: "Hoja de ruta y avance del lote de digitalización." },
     ],
   }),

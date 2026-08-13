@@ -14,12 +14,12 @@ import { formatearNumero } from "@/lib/formato";
 export const Route = createFileRoute("/_panel/expedientes/$id")({
   head: () => ({
     meta: [
-      { title: "Visor de expediente · SIGED INJUPEM" },
+      { title: "Visor de expediente · SIGED INPREMA" },
       {
         name: "description",
         content: "Visor documental con índice, metadatos, anotaciones y texto OCR.",
       },
-      { property: "og:title", content: "Visor de expediente · SIGED INJUPEM" },
+      { property: "og:title", content: "Visor de expediente · SIGED INPREMA" },
       {
         property: "og:description",
         content: "Visor documental con índice, metadatos, anotaciones y texto OCR.",

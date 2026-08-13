@@ -13,16 +13,16 @@ import { useSesionStore } from "@/store/sesionStore";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Acceso institucional · SIGED INJUPEM" },
+      { title: "Acceso institucional · SIGED INPREMA" },
       {
         name: "description",
         content:
-          "Acceso al Sistema Integral de Gestión de Expedientes Digitales del INJUPEM con verificación en dos pasos.",
+          "Acceso al Sistema Integral de Gestión de Expedientes Digitales del INPREMA con verificación en dos pasos.",
       },
-      { property: "og:title", content: "Acceso institucional · SIGED INJUPEM" },
+      { property: "og:title", content: "Acceso institucional · SIGED INPREMA" },
       {
         property: "og:description",
-        content: "Ingreso seguro de los servidores del INJUPEM al expediente digital.",
+        content: "Ingreso seguro de los servidores del INPREMA al expediente digital.",
       },
     ],
   }),
@@ -36,7 +36,7 @@ function PaginaAcceso() {
   const confirmarAcceso = useSesionStore((s) => s.confirmarAcceso);
 
   const [correo, setCorreo] = useState(USUARIO_SESION.correo);
-  const [clave, setClave] = useState("injupem2026");
+  const [clave, setClave] = useState("inprema2026");
   const [verClave, setVerClave] = useState(false);
   const [codigo, setCodigo] = useState("");
   const [cargando, setCargando] = useState(false);
@@ -90,7 +90,7 @@ function PaginaAcceso() {
               SIGED
             </span>
             <span className="block text-xs text-muted-foreground">
-              Instituto de Jubilaciones y Pensiones
+              Instituto Nacional de Previsión del Magisterio
             </span>
           </span>
         </div>
@@ -128,7 +128,7 @@ function PaginaAcceso() {
               <p className="text-sm text-muted-foreground">
                 {pendienteOtp
                   ? "Ingrese el código de seis dígitos enviado a su dispositivo institucional."
-                  : "Utilice su correo institucional del INJUPEM para ingresar al sistema."}
+                  : "Utilice su correo institucional del INPREMA para ingresar al sistema."}
               </p>
             </div>
 
@@ -169,7 +169,7 @@ function PaginaAcceso() {
                     autoComplete="username"
                     value={correo}
                     onChange={(e) => setCorreo(e.target.value)}
-                    placeholder="nombre.apellido@injupem.gob.hn"
+                    placeholder="nombre.apellido@inprema.gob.hn"
                   />
                 </div>
                 <div className="space-y-1.5">

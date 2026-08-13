@@ -9,9 +9,9 @@ import { DialogoNuevoTramite } from "@/components/tramites/DialogoNuevoTramite";
 export const Route = createFileRoute("/_panel/ventanilla")({
   head: () => ({
     meta: [
-      { title: "Ventanilla · SIGED INJUPEM" },
+      { title: "Ventanilla · SIGED INPREMA" },
       { name: "description", content: "Recepción y atención presencial de afiliados." },
-      { property: "og:title", content: "Ventanilla · SIGED INJUPEM" },
+      { property: "og:title", content: "Ventanilla · SIGED INPREMA" },
       { property: "og:description", content: "Recepción y atención presencial de afiliados." },
     ],
   }),

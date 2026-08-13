@@ -24,9 +24,9 @@ const POR_PAGINA = 10;
 export const Route = createFileRoute("/_panel/expedientes/")({
   head: () => ({
     meta: [
-      { title: "Expedientes · SIGED INJUPEM" },
+      { title: "Expedientes · SIGED INPREMA" },
       { name: "description", content: DESCRIPCION },
-      { property: "og:title", content: "Expedientes · SIGED INJUPEM" },
+      { property: "og:title", content: "Expedientes · SIGED INPREMA" },
       { property: "og:description", content: DESCRIPCION },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

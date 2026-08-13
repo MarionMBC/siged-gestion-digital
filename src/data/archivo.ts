@@ -21,7 +21,7 @@ export function generarCajas(cantidad = 40): Caja[] {
       capacidad,
       ocupacion,
       estado,
-      codigoQR: `INJUPEM|${id}`,
+      codigoQR: `INPREMA|${id}`,
     } satisfies Caja;
   });
 }

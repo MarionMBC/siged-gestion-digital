@@ -17,9 +17,9 @@ import { useTramite } from "@/store/datosStore";
 export const Route = createFileRoute("/_panel/tramites/$id")({
   head: () => ({
     meta: [
-      { title: "Detalle del trámite · SIGED INJUPEM" },
+      { title: "Detalle del trámite · SIGED INPREMA" },
       { name: "description", content: "Expediente de la solicitud y su ruta de aprobación." },
-      { property: "og:title", content: "Detalle del trámite · SIGED INJUPEM" },
+      { property: "og:title", content: "Detalle del trámite · SIGED INPREMA" },
       { property: "og:description", content: "Expediente de la solicitud y su ruta de aprobación." },
     ],
   }),

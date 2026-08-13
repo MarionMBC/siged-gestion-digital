@@ -25,9 +25,9 @@ import { useDatosStore } from "@/store/datosStore";
 export const Route = createFileRoute("/_panel/auditoria")({
   head: () => ({
     meta: [
-      { title: "Auditoría · SIGED INJUPEM" },
+      { title: "Auditoría · SIGED INPREMA" },
       { name: "description", content: "Bitácora inalterable de eventos del sistema." },
-      { property: "og:title", content: "Auditoría · SIGED INJUPEM" },
+      { property: "og:title", content: "Auditoría · SIGED INPREMA" },
       { property: "og:description", content: "Bitácora inalterable de eventos del sistema." },
     ],
   }),

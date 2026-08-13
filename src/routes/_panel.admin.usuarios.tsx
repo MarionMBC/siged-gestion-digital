@@ -22,9 +22,9 @@ import { useDatosStore } from "@/store/datosStore";
 export const Route = createFileRoute("/_panel/admin/usuarios")({
   head: () => ({
     meta: [
-      { title: "Usuarios y roles · SIGED INJUPEM" },
+      { title: "Usuarios y roles · SIGED INPREMA" },
       { name: "description", content: "Administración de accesos, roles y permisos institucionales." },
-      { property: "og:title", content: "Usuarios y roles · SIGED INJUPEM" },
+      { property: "og:title", content: "Usuarios y roles · SIGED INPREMA" },
       {
         property: "og:description",
         content: "Administración de accesos, roles y permisos institucionales.",

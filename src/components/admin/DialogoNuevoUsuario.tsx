@@ -127,7 +127,7 @@ export function DialogoNuevoUsuario() {
               type="email"
               value={correo}
               onChange={(e) => setCorreo(e.target.value)}
-              placeholder="mandino@injupem.gob.hn"
+              placeholder="mandino@inprema.gob.hn"
             />
           </div>
           <div className="space-y-2">

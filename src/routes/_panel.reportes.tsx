@@ -19,9 +19,9 @@ import { useDatosStore } from "@/store/datosStore";
 export const Route = createFileRoute("/_panel/reportes")({
   head: () => ({
     meta: [
-      { title: "Reportes · SIGED INJUPEM" },
+      { title: "Reportes · SIGED INPREMA" },
       { name: "description", content: "Reportes institucionales de producción, trámites y archivo." },
-      { property: "og:title", content: "Reportes · SIGED INJUPEM" },
+      { property: "og:title", content: "Reportes · SIGED INPREMA" },
       {
         property: "og:description",
         content: "Reportes institucionales de producción, trámites y archivo.",
