@@ -25,7 +25,10 @@ export function PageHeader({ titulo, descripcion, migas, acciones }: PageHeaderP
                 <li key={miga.etiqueta} className="flex items-center gap-1">
                   {indice > 0 && <ChevronRight className="size-3" aria-hidden="true" />}
                   {miga.href ? (
-                    <Link to={miga.href as never} className="transition-colors hover:text-foreground">
+                    <Link
+                      to={miga.href as never}
+                      className="transition-colors hover:text-foreground"
+                    >
                       {miga.etiqueta}
                     </Link>
                   ) : (
@@ -39,9 +42,7 @@ export function PageHeader({ titulo, descripcion, migas, acciones }: PageHeaderP
         <h1 className="truncate font-display text-2xl font-semibold tracking-tight text-foreground">
           {titulo}
         </h1>
-        {descripcion && (
-          <p className="max-w-3xl text-sm text-muted-foreground">{descripcion}</p>
-        )}
+        {descripcion && <p className="max-w-3xl text-sm text-muted-foreground">{descripcion}</p>}
       </div>
       {acciones && <div className="flex flex-wrap items-center gap-2">{acciones}</div>}
     </header>

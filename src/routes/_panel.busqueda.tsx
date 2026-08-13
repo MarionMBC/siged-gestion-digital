@@ -1,254 +1,411 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { FileStack, FolderOpen, Search, SearchX, Users } from "lucide-react";
+import { BookmarkPlus, Search, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/comunes/PageHeader";
-import { EmptyState } from "@/components/comunes/EmptyState";
 import { StatusBadge } from "@/components/comunes/StatusBadge";
-import { Input } from "@/components/ui/input";
+import { BadgeClasificacion, Seccion } from "@/components/comunes/Piezas";
+import { TablaDatos, type ColumnaTabla } from "@/components/comunes/TablaDatos";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { estadosAfiliado, estadosExpediente, estadosTramite } from "@/lib/estados";
-import { formatearFecha, formatearIdentidad, formatearNumero } from "@/lib/formato";
-import { useDatosStore } from "@/store/datosStore";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { estadosDocumento } from "@/lib/estados";
+import { formatearFecha, formatearNumero } from "@/lib/formato";
+import {
+  buscar,
+  codigoUbicacion,
+  CRITERIOS_VACIOS,
+  nombreTipoDocumental,
+  type ResultadoBusqueda,
+} from "@/nucleo/consultas";
+import {
+  CLASIFICACIONES,
+  ESTADOS_DOCUMENTO,
+  ETIQUETA_CLASIFICACION,
+  type CriteriosBusqueda,
+} from "@/nucleo/modelo";
+import { eliminarBusqueda, guardarBusqueda, visibleDocumento } from "@/nucleo/repositorio";
+import { contextoActual } from "@/store/sesionStore";
+import { useBase, useSigedStore } from "@/store/sigedStore";
 
 export const Route = createFileRoute("/_panel/busqueda")({
+  component: Busqueda,
   head: () => ({
     meta: [
-      { title: "Búsqueda avanzada · SIGED INPREMA" },
-      { name: "description", content: "Consulta transversal de afiliados, expedientes y trámites." },
-      { property: "og:title", content: "Búsqueda avanzada · SIGED INPREMA" },
+      { title: "Búsqueda avanzada · SIGED" },
       {
-        property: "og:description",
-        content: "Consulta transversal de afiliados, expedientes y trámites.",
+        name: "description",
+        content: "Consulta transversal por expediente, persona, metadatos, ubicación y texto OCR.",
       },
     ],
   }),
-  component: Pagina,
 });
 
-const SUGERENCIAS = ["Jubilación", "Tegucigalpa", "0801", "EXP-2026", "TRM-2026"];
+const TODOS = "__todos__";
 
-function Pagina() {
-  const afiliados = useDatosStore((s) => s.afiliados);
-  const expedientes = useDatosStore((s) => s.expedientes);
-  const tramites = useDatosStore((s) => s.tramites);
+function Busqueda() {
+  const base = useBase((b) => b);
+  const ejecutar = useSigedStore((s) => s.ejecutar);
+  const refrescar = useSigedStore((s) => s.refrescar);
+  const [criterios, setCriterios] = useState<CriteriosBusqueda>(CRITERIOS_VACIOS);
+  const [nombreGuardado, setNombreGuardado] = useState("");
+  const ctx = contextoActual();
 
-  const [texto, setTexto] = useState("");
-  const [ambito, setAmbito] = useState("todo");
+  const resultados = useMemo(() => {
+    const visibles = base.documentos.filter((d) => visibleDocumento(ctx, d));
+    return buscar(base, criterios, visibles);
+  }, [base, criterios, ctx]);
 
-  const q = texto.trim().toLowerCase();
+  const actualizar = (parcial: Partial<CriteriosBusqueda>) =>
+    setCriterios((c) => ({ ...c, ...parcial }));
 
-  const resAfiliados = useMemo(
-    () =>
-      !q
-        ? []
-        : afiliados
-            .filter(
-              (a) =>
-                `${a.nombres} ${a.apellidos}`.toLowerCase().includes(q) ||
-                a.identidad.includes(q) ||
-                a.id.toLowerCase().includes(q) ||
-                a.institucion.toLowerCase().includes(q) ||
-                a.departamento.toLowerCase().includes(q),
-            )
-            .slice(0, 20),
-    [afiliados, q],
-  );
-
-  const resExpedientes = useMemo(
-    () =>
-      !q
-        ? []
-        : expedientes
-            .filter(
-              (e) =>
-                e.id.toLowerCase().includes(q) ||
-                e.afiliadoNombre.toLowerCase().includes(q) ||
-                e.ubicacionFisica.sede.toLowerCase().includes(q) ||
-                e.ubicacionFisica.caja.toLowerCase().includes(q),
-            )
-            .slice(0, 20),
-    [expedientes, q],
-  );
-
-  const resTramites = useMemo(
-    () =>
-      !q
-        ? []
-        : tramites
-            .filter(
-              (t) =>
-                t.id.toLowerCase().includes(q) ||
-                t.tipo.toLowerCase().includes(q) ||
-                t.afiliadoNombre.toLowerCase().includes(q) ||
-                t.responsable.toLowerCase().includes(q) ||
-                t.sede.toLowerCase().includes(q),
-            )
-            .slice(0, 20),
-    [tramites, q],
-  );
-
-  const total = resAfiliados.length + resExpedientes.length + resTramites.length;
-  const mostrar = (clave: string) => ambito === "todo" || ambito === clave;
+  const columnas: Array<ColumnaTabla<ResultadoBusqueda>> = [
+    {
+      clave: "codigo",
+      titulo: "Código",
+      orden: (r) => r.documento.codigo,
+      celda: (r) => <span className="num text-xs">{r.documento.codigo}</span>,
+    },
+    {
+      clave: "documento",
+      titulo: "Documento",
+      orden: (r) => r.documento.titulo,
+      celda: (r) => (
+        <div className="min-w-0">
+          <Link
+            to={`/documentos/${r.documento.id}` as never}
+            className="text-sm font-medium text-primary hover:underline"
+          >
+            {r.documento.titulo}
+          </Link>
+          <p className="truncate text-xs text-muted-foreground">
+            {nombreTipoDocumental(base, r.documento.tipoDocumentalId)}
+          </p>
+          {r.fragmento && (
+            <p className="truncate pt-0.5 text-[11px] italic text-muted-foreground">
+              …{r.fragmento}…
+            </p>
+          )}
+        </div>
+      ),
+    },
+    {
+      clave: "expediente",
+      titulo: "Expediente",
+      compacta: true,
+      celda: (r) =>
+        r.expediente ? (
+          <Link
+            to={`/expedientes/${r.expediente.id}` as never}
+            className="num text-xs text-primary hover:underline"
+          >
+            {r.expediente.codigo}
+          </Link>
+        ) : (
+          <span className="text-xs text-muted-foreground">—</span>
+        ),
+    },
+    {
+      clave: "coincidencia",
+      titulo: "Coincide por",
+      compacta: true,
+      celda: (r) => (
+        <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">
+          {r.coincidencia}
+        </span>
+      ),
+    },
+    {
+      clave: "estado",
+      titulo: "Estado",
+      orden: (r) => r.documento.estado,
+      celda: (r) => <StatusBadge estado={r.documento.estado} catalogo={estadosDocumento} />,
+    },
+    {
+      clave: "clasificacion",
+      titulo: "Clasificación",
+      compacta: true,
+      celda: (r) => <BadgeClasificacion valor={r.documento.clasificacion} />,
+    },
+    {
+      clave: "ubicacion",
+      titulo: "Ubicación",
+      compacta: true,
+      celda: (r) => (
+        <span className="num text-xs text-muted-foreground">
+          {codigoUbicacion(base, r.documento.ubicacionId)}
+        </span>
+      ),
+    },
+    {
+      clave: "fecha",
+      titulo: "Fecha",
+      alineacion: "derecha",
+      orden: (r) => r.documento.fechaDocumento,
+      celda: (r) => (
+        <span className="num text-xs text-muted-foreground">
+          {formatearFecha(r.documento.fechaDocumento)}
+        </span>
+      ),
+    },
+  ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
         titulo="Búsqueda avanzada"
-        descripcion="Consulta transversal sobre el padrón de afiliados, los expedientes digitales y los trámites institucionales."
-        migas={[{ etiqueta: "Control" }, { etiqueta: "Búsqueda" }]}
+        descripcion="Los filtros se combinan entre sí y siempre respetan la clasificación autorizada para su rol."
+        migas={[{ etiqueta: "Inicio", href: "/" }, { etiqueta: "Búsqueda avanzada" }]}
       />
 
-      <div className="space-y-3">
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            placeholder="Nombre, identidad, código de expediente, trámite, sede o institución"
-            className="h-12 pl-11 text-base"
-            aria-label="Término de búsqueda"
-            autoFocus
-          />
+      <Seccion titulo="Criterios" descripcion="Deje vacío lo que no quiera restringir.">
+        <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-4">
+          <div className="space-y-1.5 md:col-span-2">
+            <Label htmlFor="texto">Texto</Label>
+            <Input
+              id="texto"
+              placeholder="Código, título, persona, identidad, RTN, metadato u OCR"
+              value={criterios.texto}
+              onChange={(e) => actualizar({ texto: e.target.value })}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Tipo documental</Label>
+            <Select
+              value={criterios.tipoDocumentalId || TODOS}
+              onValueChange={(v) => actualizar({ tipoDocumentalId: v === TODOS ? "" : v })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={TODOS}>Todos</SelectItem>
+                {base.tiposDocumentales.map((t) => (
+                  <SelectItem key={t.id} value={t.id}>
+                    {t.nombre}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label>Serie / sección</Label>
+            <Select
+              value={criterios.nodoClasificacionId || TODOS}
+              onValueChange={(v) => actualizar({ nodoClasificacionId: v === TODOS ? "" : v })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={TODOS}>Todas</SelectItem>
+                {base.clasificacion
+                  .filter((n) => n.nivel !== "fondo")
+                  .map((n) => (
+                    <SelectItem key={n.id} value={n.id}>
+                      {n.nombre}
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label>Área</Label>
+            <Select
+              value={criterios.unidadId || TODOS}
+              onValueChange={(v) => actualizar({ unidadId: v === TODOS ? "" : v })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={TODOS}>Todas</SelectItem>
+                {base.unidades.map((u) => (
+                  <SelectItem key={u.id} value={u.id}>
+                    {u.nombre}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label>Clasificación</Label>
+            <Select
+              value={criterios.clasificacion || TODOS}
+              onValueChange={(v) => actualizar({ clasificacion: v === TODOS ? "" : v })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={TODOS}>Todas</SelectItem>
+                {CLASIFICACIONES.map((c) => (
+                  <SelectItem key={c} value={c}>
+                    {ETIQUETA_CLASIFICACION[c]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label>Estado</Label>
+            <Select
+              value={criterios.estado || TODOS}
+              onValueChange={(v) => actualizar({ estado: v === TODOS ? "" : v })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={TODOS}>Todos</SelectItem>
+                {ESTADOS_DOCUMENTO.map((e) => (
+                  <SelectItem key={e} value={e}>
+                    {estadosDocumento[e]?.etiqueta ?? e}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label>Ubicación</Label>
+            <Select
+              value={criterios.ubicacionId || TODOS}
+              onValueChange={(v) => actualizar({ ubicacionId: v === TODOS ? "" : v })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={TODOS}>Todas</SelectItem>
+                <SelectItem value="sin-ubicacion">Sin ubicación registrada</SelectItem>
+                {base.ubicaciones
+                  .filter((u) => u.nivel === "deposito" || u.nivel === "caja")
+                  .slice(0, 80)
+                  .map((u) => (
+                    <SelectItem key={u.id} value={u.id}>
+                      {u.codigoCompleto}
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="desde">Desde</Label>
+            <Input
+              id="desde"
+              type="date"
+              value={criterios.desde}
+              onChange={(e) => actualizar({ desde: e.target.value })}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="hasta">Hasta</Label>
+            <Input
+              id="hasta"
+              type="date"
+              value={criterios.hasta}
+              onChange={(e) => actualizar({ hasta: e.target.value })}
+            />
+          </div>
+          <div className="flex items-end gap-2 pb-1.5">
+            <Switch
+              id="ocr"
+              checked={criterios.incluirOCR}
+              onCheckedChange={(v) => actualizar({ incluirOCR: v })}
+            />
+            <Label htmlFor="ocr" className="text-xs">
+              Buscar en texto OCR
+            </Label>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-muted-foreground">Sugerencias:</span>
-          {SUGERENCIAS.map((s) => (
-            <Button key={s} variant="suave" size="sm" onClick={() => setTexto(s)}>
-              {s}
+        <div className="flex flex-wrap items-end gap-2 border-t border-border pt-3">
+          <Button variant="outline" size="sm" onClick={() => setCriterios(CRITERIOS_VACIOS)}>
+            Limpiar
+          </Button>
+          <div className="flex items-end gap-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="nombre-busqueda" className="text-xs">
+                Guardar esta búsqueda
+              </Label>
+              <Input
+                id="nombre-busqueda"
+                className="h-9 w-56"
+                placeholder="Nombre"
+                value={nombreGuardado}
+                onChange={(e) => setNombreGuardado(e.target.value)}
+              />
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1.5"
+              disabled={!nombreGuardado.trim()}
+              onClick={() => {
+                ejecutar((c) => guardarBusqueda(c, nombreGuardado, criterios), "Búsqueda guardada");
+                setNombreGuardado("");
+              }}
+            >
+              <BookmarkPlus className="size-4" aria-hidden="true" />
+              Guardar
             </Button>
-          ))}
+          </div>
+          <p className="num ml-auto text-sm text-muted-foreground">
+            {formatearNumero(resultados.length)} resultados
+          </p>
         </div>
+      </Seccion>
 
-        <Tabs value={ambito} onValueChange={setAmbito}>
-          <TabsList>
-            <TabsTrigger value="todo">Todo ({total})</TabsTrigger>
-            <TabsTrigger value="afiliados">Afiliados ({resAfiliados.length})</TabsTrigger>
-            <TabsTrigger value="expedientes">Expedientes ({resExpedientes.length})</TabsTrigger>
-            <TabsTrigger value="tramites">Trámites ({resTramites.length})</TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </div>
-
-      {!q ? (
-        <EmptyState
-          icono={Search}
-          titulo="Escriba un criterio de búsqueda"
-          descripcion="Puede buscar por nombre completo, número de identidad, código institucional, sede o tipo de trámite."
-        />
-      ) : total === 0 ? (
-        <EmptyState
-          icono={SearchX}
-          titulo="Sin coincidencias"
-          descripcion={`No se encontraron registros para "${texto}".`}
-        />
-      ) : (
-        <div className="space-y-8">
-          {mostrar("afiliados") && resAfiliados.length > 0 && (
-            <section className="space-y-3">
-              <h2 className="flex items-center gap-2 font-display text-sm font-semibold text-foreground">
-                <Users className="size-4 text-primary" aria-hidden="true" />
-                Afiliados
-              </h2>
-              <ul className="grid gap-3 md:grid-cols-2">
-                {resAfiliados.map((a) => (
-                  <li key={a.id}>
-                    <Link
-                      to="/afiliados/$id"
-                      params={{ id: a.id }}
-                      className="block rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/50"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="truncate font-medium text-foreground">
-                            {a.nombres} {a.apellidos}
-                          </p>
-                          <p className="num text-xs text-muted-foreground">
-                            {formatearIdentidad(a.identidad)} · {a.id}
-                          </p>
-                          <p className="truncate text-xs text-muted-foreground">
-                            {a.cargo} · {a.institucion}
-                          </p>
-                        </div>
-                        <StatusBadge estado={a.estado} catalogo={estadosAfiliado} sinIcono />
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {mostrar("expedientes") && resExpedientes.length > 0 && (
-            <section className="space-y-3">
-              <h2 className="flex items-center gap-2 font-display text-sm font-semibold text-foreground">
-                <FolderOpen className="size-4 text-primary" aria-hidden="true" />
-                Expedientes
-              </h2>
-              <ul className="grid gap-3 md:grid-cols-2">
-                {resExpedientes.map((e) => (
-                  <li key={e.id}>
-                    <Link
-                      to="/expedientes/$id"
-                      params={{ id: e.id }}
-                      className="block rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/50"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="num truncate font-medium text-foreground">{e.id}</p>
-                          <p className="truncate text-xs text-muted-foreground">
-                            {e.afiliadoNombre}
-                          </p>
-                          <p className="num text-xs text-muted-foreground">
-                            {formatearNumero(e.totalFolios)} folios ·{" "}
-                            {e.ubicacionFisica.sede} · Caja {e.ubicacionFisica.caja}
-                          </p>
-                        </div>
-                        <StatusBadge estado={e.estado} catalogo={estadosExpediente} sinIcono />
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {mostrar("tramites") && resTramites.length > 0 && (
-            <section className="space-y-3">
-              <h2 className="flex items-center gap-2 font-display text-sm font-semibold text-foreground">
-                <FileStack className="size-4 text-primary" aria-hidden="true" />
-                Trámites
-              </h2>
-              <ul className="grid gap-3 md:grid-cols-2">
-                {resTramites.map((t) => (
-                  <li key={t.id}>
-                    <Link
-                      to="/tramites/$id"
-                      params={{ id: t.id }}
-                      className="block rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/50"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="num truncate font-medium text-foreground">{t.id}</p>
-                          <p className="truncate text-xs text-muted-foreground">{t.tipo}</p>
-                          <p className="num text-xs text-muted-foreground">
-                            {t.afiliadoNombre} · recibido {formatearFecha(t.fechaRecepcion)}
-                          </p>
-                        </div>
-                        <StatusBadge estado={t.estado} catalogo={estadosTramite} sinIcono />
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
+      {base.busquedasGuardadas.length > 0 && (
+        <Seccion titulo="Búsquedas guardadas">
+          <ul className="flex flex-wrap gap-2">
+            {base.busquedasGuardadas.map((busqueda) => (
+              <li
+                key={busqueda.id}
+                className="flex items-center gap-1 rounded-md border border-border px-2 py-1"
+              >
+                <button
+                  type="button"
+                  className="flex items-center gap-1.5 text-xs"
+                  onClick={() => setCriterios(busqueda.criterios)}
+                >
+                  <Search className="size-3" aria-hidden="true" />
+                  {busqueda.nombre}
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Eliminar ${busqueda.nombre}`}
+                  className="text-muted-foreground hover:text-destructive"
+                  onClick={() => {
+                    eliminarBusqueda(busqueda.id);
+                    refrescar();
+                  }}
+                >
+                  <Trash2 className="size-3" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Seccion>
       )}
+
+      <TablaDatos
+        filas={resultados}
+        columnas={columnas}
+        claveFila={(r) => r.documento.id}
+        porPagina={15}
+        vacio={{
+          titulo: "Sin coincidencias",
+          descripcion: "Pruebe con menos filtros o active la búsqueda en texto OCR.",
+        }}
+      />
     </div>
   );
 }

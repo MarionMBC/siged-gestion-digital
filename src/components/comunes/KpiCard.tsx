@@ -94,11 +94,7 @@ export function KpiCard({
           <FlechaVariacion
             className={cn(
               "size-3.5",
-              destacada
-                ? "text-primary-foreground"
-                : buena
-                  ? "text-success"
-                  : "text-destructive",
+              destacada ? "text-primary-foreground" : buena ? "text-success" : "text-destructive",
             )}
             aria-hidden="true"
           />

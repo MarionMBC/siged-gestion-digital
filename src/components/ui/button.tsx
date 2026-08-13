@@ -19,8 +19,7 @@ const buttonVariants = cva(
         acento: "bg-accent text-accent-foreground shadow-sm hover:bg-accent/90",
         exito: "bg-success text-success-foreground shadow-sm hover:bg-success/90",
         suave: "bg-primary-soft text-primary hover:bg-primary-soft/70",
-        institucional:
-          "gradiente-institucional text-primary-foreground shadow-md hover:opacity-95",
+        institucional: "gradiente-institucional text-primary-foreground shadow-md hover:opacity-95",
       },
       size: {
         default: "h-9 px-4 py-2",

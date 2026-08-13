@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { ToggleTema } from "@/components/comunes/ToggleTema";
-import { USUARIO_SESION } from "@/data/usuarios";
+import { PERFIL_SESION } from "@/nucleo/semilla-configuracion";
 import { useSesionStore } from "@/store/sesionStore";
 
 export const Route = createFileRoute("/login")({
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/login")({
       {
         name: "description",
         content:
-          "Acceso al Sistema Integral de Gestión de Expedientes Digitales del INPREMA con verificación en dos pasos.",
+          "Acceso al Sistema Integral de Gestión y Expediente Digital del INPREMA con verificación en dos pasos.",
       },
       { property: "og:title", content: "Acceso institucional · SIGED INPREMA" },
       {
@@ -35,7 +35,7 @@ function PaginaAcceso() {
   const iniciarVerificacion = useSesionStore((s) => s.iniciarVerificacion);
   const confirmarAcceso = useSesionStore((s) => s.confirmarAcceso);
 
-  const [correo, setCorreo] = useState(USUARIO_SESION.correo);
+  const [correo, setCorreo] = useState(PERFIL_SESION.correo);
   const [clave, setClave] = useState("inprema2026");
   const [verClave, setVerClave] = useState(false);
   const [codigo, setCodigo] = useState("");
@@ -52,7 +52,9 @@ function PaginaAcceso() {
           toast.success("Acceso verificado", { description: "Bienvenido al expediente digital." });
           void navegar({ to: "/" });
         } else {
-          toast.error("Código incorrecto", { description: "Use el código de demostración 482913." });
+          toast.error("Código incorrecto", {
+            description: "Use el código de demostración 482913.",
+          });
           setCodigo("");
         }
       }, 700);

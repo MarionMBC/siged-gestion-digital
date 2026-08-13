@@ -28,9 +28,7 @@ export function EmptyState({
         <Icono className="size-7 text-muted-foreground" aria-hidden="true" />
       </span>
       <h3 className="font-display text-base font-semibold text-foreground">{titulo}</h3>
-      {descripcion && (
-        <p className="max-w-sm text-sm text-muted-foreground">{descripcion}</p>
-      )}
+      {descripcion && <p className="max-w-sm text-sm text-muted-foreground">{descripcion}</p>}
       {accion && <div className="mt-1">{accion}</div>}
     </div>
   );

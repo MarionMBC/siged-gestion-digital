@@ -4,12 +4,14 @@ import { useUiStore } from "@/store/uiStore";
 const ATAJOS: { teclas: string; accion: string }[] = [
   { teclas: "Ctrl/⌘ + K", accion: "Abrir la paleta de comandos" },
   { teclas: "Shift + ?", accion: "Mostrar esta lista de atajos" },
-  { teclas: "G luego P", accion: "Ir al panel de control" },
-  { teclas: "G luego A", accion: "Ir a afiliados" },
+  { teclas: "G luego I", accion: "Ir a inicio" },
+  { teclas: "G luego D", accion: "Ir a digitalización" },
   { teclas: "G luego E", accion: "Ir a expedientes" },
-  { teclas: "G luego T", accion: "Ir a trámites" },
-  { teclas: "G luego V", accion: "Ir a ventanilla" },
+  { teclas: "G luego O", accion: "Ir a documentos" },
+  { teclas: "G luego F", accion: "Ir al archivo físico" },
+  { teclas: "G luego C", accion: "Ir al catálogo documental" },
   { teclas: "G luego B", accion: "Ir a búsqueda avanzada" },
+  { teclas: "G luego R", accion: "Ir a reportes" },
   { teclas: "Esc", accion: "Cerrar diálogos y paneles" },
 ];
 

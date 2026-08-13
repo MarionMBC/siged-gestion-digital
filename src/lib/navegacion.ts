@@ -1,27 +1,29 @@
 import {
   Archive,
   BarChart3,
-  BookMarked,
-  Building2,
-  ClipboardList,
+  ClipboardCheck,
   FileStack,
   FolderOpen,
   Gauge,
-  Globe,
   LayoutDashboard,
+  Library,
   ScanLine,
   Search,
+  Settings,
   ShieldCheck,
+  Timer,
   Truck,
   Users,
   type LucideIcon,
 } from "lucide-react";
+import type { Modulo } from "@/nucleo/permisos";
 
 export interface ElementoNavegacion {
   etiqueta: string;
   ruta: string;
   icono: LucideIcon;
   descripcion: string;
+  modulo: Modulo;
   atajo?: string;
 }
 
@@ -30,68 +32,46 @@ export interface GrupoNavegacion {
   elementos: ElementoNavegacion[];
 }
 
+/**
+ * Navegación final de SIGED. El orden es el del producto, no el histórico:
+ * primero lo que se hace todos los días, después el catálogo que lo sostiene,
+ * después el control, y al final la configuración.
+ */
 export const NAVEGACION: GrupoNavegacion[] = [
   {
     titulo: "Operación",
     elementos: [
       {
-        etiqueta: "Panel de control",
+        etiqueta: "Inicio",
         ruta: "/",
         icono: LayoutDashboard,
-        descripcion: "Indicadores generales de la institución",
-        atajo: "G luego P",
-      },
-      {
-        etiqueta: "Ventanilla",
-        ruta: "/ventanilla",
-        icono: Building2,
-        descripcion: "Recepción y atención presencial",
-        atajo: "G luego V",
-      },
-      {
-        etiqueta: "Trámites",
-        ruta: "/tramites",
-        icono: ClipboardList,
-        descripcion: "Seguimiento de solicitudes en curso",
-        atajo: "G luego T",
-      },
-      {
-        etiqueta: "Catálogo de trámites",
-        ruta: "/tramites/catalogo",
-        icono: ClipboardList,
-        descripcion: "Servicios habilitados y plazos legales",
-      },
-
-    ],
-  },
-  {
-    titulo: "Expedientes",
-    elementos: [
-      {
-        etiqueta: "Afiliados",
-        ruta: "/afiliados",
-        icono: Users,
-        descripcion: "Padrón de afiliados y beneficiarios",
-        atajo: "G luego A",
-      },
-      {
-        etiqueta: "Expedientes",
-        ruta: "/expedientes",
-        icono: FolderOpen,
-        descripcion: "Expedientes digitales y su documentación",
-        atajo: "G luego E",
+        descripcion: "Indicadores en vivo de la gestión documental",
+        modulo: "inicio",
+        atajo: "G luego I",
       },
       {
         etiqueta: "Digitalización",
         ruta: "/digitalizacion",
         icono: ScanLine,
-        descripcion: "Lotes de escaneo e indexación",
+        descripcion: "Lotes, carga de archivos y avance del proceso",
+        modulo: "digitalizacion",
+        atajo: "G luego D",
       },
       {
-        etiqueta: "Control de calidad",
-        ruta: "/calidad",
-        icono: Gauge,
-        descripcion: "Revisión de folios digitalizados",
+        etiqueta: "Expedientes",
+        ruta: "/expedientes",
+        icono: FolderOpen,
+        descripcion: "Expedientes electrónicos y su checklist",
+        modulo: "expedientes",
+        atajo: "G luego E",
+      },
+      {
+        etiqueta: "Documentos",
+        ruta: "/documentos",
+        icono: FileStack,
+        descripcion: "Documentos digitales, metadatos y versiones",
+        modulo: "documentos",
+        atajo: "G luego O",
       },
     ],
   },
@@ -102,43 +82,51 @@ export const NAVEGACION: GrupoNavegacion[] = [
         etiqueta: "Archivo físico",
         ruta: "/archivo",
         icono: Archive,
-        descripcion: "Cajas, estantes y ubicación física",
+        descripcion: "Árbol de ubicaciones, cajas y carpetas",
+        modulo: "archivo",
+        atajo: "G luego F",
       },
       {
-        etiqueta: "Préstamos",
-        ruta: "/archivo/prestamos",
-        icono: Truck,
-        descripcion: "Salidas y devoluciones de expedientes",
+        etiqueta: "Catálogo documental",
+        ruta: "/catalogo",
+        icono: Library,
+        descripcion: "Fondo, secciones, series, subseries y tipos",
+        modulo: "catalogo",
+        atajo: "G luego C",
       },
-      {
-        etiqueta: "Trazabilidad",
-        ruta: "/trazabilidad",
-        icono: FileStack,
-        descripcion: "Recorrido completo de cada documento",
-      },
-    ],
-  },
-  {
-    titulo: "Análisis",
-    elementos: [
       {
         etiqueta: "Búsqueda avanzada",
         ruta: "/busqueda",
         icono: Search,
-        descripcion: "Consulta transversal del sistema",
+        descripcion: "Consulta transversal con filtros combinables",
+        modulo: "busqueda",
         atajo: "G luego B",
       },
+    ],
+  },
+  {
+    titulo: "Control",
+    elementos: [
       {
-        etiqueta: "Reportes",
-        ruta: "/reportes",
-        icono: BarChart3,
-        descripcion: "Reportes institucionales y de gestión",
+        etiqueta: "Control de calidad",
+        ruta: "/calidad",
+        icono: Gauge,
+        descripcion: "Revisión, aprobación y devolución de documentos",
+        modulo: "calidad",
       },
       {
-        etiqueta: "Auditoría",
-        ruta: "/auditoria",
-        icono: ShieldCheck,
-        descripcion: "Bitácora inalterable de eventos",
+        etiqueta: "Préstamos y movimientos",
+        ruta: "/prestamos",
+        icono: Truck,
+        descripcion: "Salidas del archivo y devoluciones",
+        modulo: "prestamos",
+      },
+      {
+        etiqueta: "Retención documental",
+        ruta: "/retencion",
+        icono: Timer,
+        descripcion: "Plazos, transferencias y bloqueos legales",
+        modulo: "retencion",
       },
     ],
   },
@@ -146,28 +134,41 @@ export const NAVEGACION: GrupoNavegacion[] = [
     titulo: "Institución",
     elementos: [
       {
-        etiqueta: "Usuarios y roles",
-        ruta: "/admin/usuarios",
-        icono: BookMarked,
-        descripcion: "Administración de accesos",
+        etiqueta: "Reportes",
+        ruta: "/reportes",
+        icono: BarChart3,
+        descripcion: "Reportes de gestión con exportación",
+        modulo: "reportes",
+        atajo: "G luego R",
       },
       {
-        etiqueta: "Catálogos",
-        ruta: "/admin/catalogos",
-        icono: FileStack,
-        descripcion: "Parámetros y catálogos maestros",
+        etiqueta: "Auditoría",
+        ruta: "/auditoria",
+        icono: ShieldCheck,
+        descripcion: "Bitácora de todo lo ocurrido en el sistema",
+        modulo: "auditoria",
       },
       {
-        etiqueta: "Portal del afiliado",
-        ruta: "/portal",
-        icono: Globe,
-        descripcion: "Vista pública de consulta de trámites",
+        etiqueta: "Administración",
+        ruta: "/administracion",
+        icono: Users,
+        descripcion: "Usuarios, roles, tipos de expediente y metadatos",
+        modulo: "administracion",
+      },
+      {
+        etiqueta: "Configuración",
+        ruta: "/configuracion",
+        icono: Settings,
+        descripcion: "Institución, branding y parámetros del sistema",
+        modulo: "configuracion",
       },
     ],
   },
 ];
 
 export const RUTAS_PLANAS: ElementoNavegacion[] = NAVEGACION.flatMap((g) => g.elementos);
+
+export const ICONO_QC = ClipboardCheck;
 
 export function tituloDeRuta(ruta: string): string {
   const exacta = RUTAS_PLANAS.find((e) => e.ruta === ruta);
@@ -176,4 +177,13 @@ export function tituloDeRuta(ruta: string): string {
     (a, b) => b.ruta.length - a.ruta.length,
   )[0];
   return parcial?.etiqueta ?? "SIGED";
+}
+
+export function moduloDeRuta(ruta: string): Modulo {
+  const exacta = RUTAS_PLANAS.find((e) => e.ruta === ruta);
+  if (exacta) return exacta.modulo;
+  const parcial = RUTAS_PLANAS.filter((e) => e.ruta !== "/" && ruta.startsWith(e.ruta)).sort(
+    (a, b) => b.ruta.length - a.ruta.length,
+  )[0];
+  return parcial?.modulo ?? "inicio";
 }

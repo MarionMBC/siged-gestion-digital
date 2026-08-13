@@ -12,26 +12,22 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as PanelRouteImport } from './routes/_panel'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PanelIndexRouteImport } from './routes/_panel.index'
+import { Route as PanelAdministracionRouteImport } from './routes/_panel.administracion'
+import { Route as PanelArchivoRouteImport } from './routes/_panel.archivo'
 import { Route as PanelAuditoriaRouteImport } from './routes/_panel.auditoria'
 import { Route as PanelBusquedaRouteImport } from './routes/_panel.busqueda'
 import { Route as PanelCalidadRouteImport } from './routes/_panel.calidad'
-import { Route as PanelPortalRouteImport } from './routes/_panel.portal'
+import { Route as PanelCatalogoRouteImport } from './routes/_panel.catalogo'
+import { Route as PanelConfiguracionRouteImport } from './routes/_panel.configuracion'
+import { Route as PanelPrestamosRouteImport } from './routes/_panel.prestamos'
 import { Route as PanelReportesRouteImport } from './routes/_panel.reportes'
-import { Route as PanelTrazabilidadRouteImport } from './routes/_panel.trazabilidad'
-import { Route as PanelVentanillaRouteImport } from './routes/_panel.ventanilla'
-import { Route as PanelAdminCatalogosRouteImport } from './routes/_panel.admin.catalogos'
-import { Route as PanelAdminUsuariosRouteImport } from './routes/_panel.admin.usuarios'
-import { Route as PanelAfiliadosIndexRouteImport } from './routes/_panel.afiliados.index'
-import { Route as PanelAfiliadosIdRouteImport } from './routes/_panel.afiliados.$id'
-import { Route as PanelArchivoIndexRouteImport } from './routes/_panel.archivo.index'
-import { Route as PanelArchivoPrestamosRouteImport } from './routes/_panel.archivo.prestamos'
+import { Route as PanelRetencionRouteImport } from './routes/_panel.retencion'
 import { Route as PanelDigitalizacionIndexRouteImport } from './routes/_panel.digitalizacion.index'
 import { Route as PanelDigitalizacionIdRouteImport } from './routes/_panel.digitalizacion.$id'
+import { Route as PanelDocumentosIndexRouteImport } from './routes/_panel.documentos.index'
+import { Route as PanelDocumentosIdRouteImport } from './routes/_panel.documentos.$id'
 import { Route as PanelExpedientesIndexRouteImport } from './routes/_panel.expedientes.index'
 import { Route as PanelExpedientesIdRouteImport } from './routes/_panel.expedientes.$id'
-import { Route as PanelTramitesIndexRouteImport } from './routes/_panel.tramites.index'
-import { Route as PanelTramitesIdRouteImport } from './routes/_panel.tramites.$id'
-import { Route as PanelTramitesCatalogoRouteImport } from './routes/_panel.tramites.catalogo'
 
 const PanelRoute = PanelRouteImport.update({
   id: '/_panel',
@@ -45,6 +41,16 @@ const LoginRoute = LoginRouteImport.update({
 const PanelIndexRoute = PanelIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => PanelRoute,
+} as any)
+const PanelAdministracionRoute = PanelAdministracionRouteImport.update({
+  id: '/administracion',
+  path: '/administracion',
+  getParentRoute: () => PanelRoute,
+} as any)
+const PanelArchivoRoute = PanelArchivoRouteImport.update({
+  id: '/archivo',
+  path: '/archivo',
   getParentRoute: () => PanelRoute,
 } as any)
 const PanelAuditoriaRoute = PanelAuditoriaRouteImport.update({
@@ -62,9 +68,19 @@ const PanelCalidadRoute = PanelCalidadRouteImport.update({
   path: '/calidad',
   getParentRoute: () => PanelRoute,
 } as any)
-const PanelPortalRoute = PanelPortalRouteImport.update({
-  id: '/portal',
-  path: '/portal',
+const PanelCatalogoRoute = PanelCatalogoRouteImport.update({
+  id: '/catalogo',
+  path: '/catalogo',
+  getParentRoute: () => PanelRoute,
+} as any)
+const PanelConfiguracionRoute = PanelConfiguracionRouteImport.update({
+  id: '/configuracion',
+  path: '/configuracion',
+  getParentRoute: () => PanelRoute,
+} as any)
+const PanelPrestamosRoute = PanelPrestamosRouteImport.update({
+  id: '/prestamos',
+  path: '/prestamos',
   getParentRoute: () => PanelRoute,
 } as any)
 const PanelReportesRoute = PanelReportesRouteImport.update({
@@ -72,44 +88,9 @@ const PanelReportesRoute = PanelReportesRouteImport.update({
   path: '/reportes',
   getParentRoute: () => PanelRoute,
 } as any)
-const PanelTrazabilidadRoute = PanelTrazabilidadRouteImport.update({
-  id: '/trazabilidad',
-  path: '/trazabilidad',
-  getParentRoute: () => PanelRoute,
-} as any)
-const PanelVentanillaRoute = PanelVentanillaRouteImport.update({
-  id: '/ventanilla',
-  path: '/ventanilla',
-  getParentRoute: () => PanelRoute,
-} as any)
-const PanelAdminCatalogosRoute = PanelAdminCatalogosRouteImport.update({
-  id: '/admin/catalogos',
-  path: '/admin/catalogos',
-  getParentRoute: () => PanelRoute,
-} as any)
-const PanelAdminUsuariosRoute = PanelAdminUsuariosRouteImport.update({
-  id: '/admin/usuarios',
-  path: '/admin/usuarios',
-  getParentRoute: () => PanelRoute,
-} as any)
-const PanelAfiliadosIndexRoute = PanelAfiliadosIndexRouteImport.update({
-  id: '/afiliados/',
-  path: '/afiliados/',
-  getParentRoute: () => PanelRoute,
-} as any)
-const PanelAfiliadosIdRoute = PanelAfiliadosIdRouteImport.update({
-  id: '/afiliados/$id',
-  path: '/afiliados/$id',
-  getParentRoute: () => PanelRoute,
-} as any)
-const PanelArchivoIndexRoute = PanelArchivoIndexRouteImport.update({
-  id: '/archivo/',
-  path: '/archivo/',
-  getParentRoute: () => PanelRoute,
-} as any)
-const PanelArchivoPrestamosRoute = PanelArchivoPrestamosRouteImport.update({
-  id: '/archivo/prestamos',
-  path: '/archivo/prestamos',
+const PanelRetencionRoute = PanelRetencionRouteImport.update({
+  id: '/retencion',
+  path: '/retencion',
   getParentRoute: () => PanelRoute,
 } as any)
 const PanelDigitalizacionIndexRoute =
@@ -123,6 +104,16 @@ const PanelDigitalizacionIdRoute = PanelDigitalizacionIdRouteImport.update({
   path: '/digitalizacion/$id',
   getParentRoute: () => PanelRoute,
 } as any)
+const PanelDocumentosIndexRoute = PanelDocumentosIndexRouteImport.update({
+  id: '/documentos/',
+  path: '/documentos/',
+  getParentRoute: () => PanelRoute,
+} as any)
+const PanelDocumentosIdRoute = PanelDocumentosIdRouteImport.update({
+  id: '/documentos/$id',
+  path: '/documentos/$id',
+  getParentRoute: () => PanelRoute,
+} as any)
 const PanelExpedientesIndexRoute = PanelExpedientesIndexRouteImport.update({
   id: '/expedientes/',
   path: '/expedientes/',
@@ -133,170 +124,131 @@ const PanelExpedientesIdRoute = PanelExpedientesIdRouteImport.update({
   path: '/expedientes/$id',
   getParentRoute: () => PanelRoute,
 } as any)
-const PanelTramitesIndexRoute = PanelTramitesIndexRouteImport.update({
-  id: '/tramites/',
-  path: '/tramites/',
-  getParentRoute: () => PanelRoute,
-} as any)
-const PanelTramitesIdRoute = PanelTramitesIdRouteImport.update({
-  id: '/tramites/$id',
-  path: '/tramites/$id',
-  getParentRoute: () => PanelRoute,
-} as any)
-const PanelTramitesCatalogoRoute = PanelTramitesCatalogoRouteImport.update({
-  id: '/tramites/catalogo',
-  path: '/tramites/catalogo',
-  getParentRoute: () => PanelRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PanelIndexRoute
   '/login': typeof LoginRoute
+  '/administracion': typeof PanelAdministracionRoute
+  '/archivo': typeof PanelArchivoRoute
   '/auditoria': typeof PanelAuditoriaRoute
   '/busqueda': typeof PanelBusquedaRoute
   '/calidad': typeof PanelCalidadRoute
-  '/portal': typeof PanelPortalRoute
+  '/catalogo': typeof PanelCatalogoRoute
+  '/configuracion': typeof PanelConfiguracionRoute
+  '/prestamos': typeof PanelPrestamosRoute
   '/reportes': typeof PanelReportesRoute
-  '/trazabilidad': typeof PanelTrazabilidadRoute
-  '/ventanilla': typeof PanelVentanillaRoute
-  '/admin/catalogos': typeof PanelAdminCatalogosRoute
-  '/admin/usuarios': typeof PanelAdminUsuariosRoute
-  '/afiliados/$id': typeof PanelAfiliadosIdRoute
-  '/archivo/prestamos': typeof PanelArchivoPrestamosRoute
+  '/retencion': typeof PanelRetencionRoute
   '/digitalizacion/$id': typeof PanelDigitalizacionIdRoute
+  '/documentos/$id': typeof PanelDocumentosIdRoute
   '/expedientes/$id': typeof PanelExpedientesIdRoute
-  '/tramites/$id': typeof PanelTramitesIdRoute
-  '/tramites/catalogo': typeof PanelTramitesCatalogoRoute
-  '/afiliados/': typeof PanelAfiliadosIndexRoute
-  '/archivo/': typeof PanelArchivoIndexRoute
   '/digitalizacion/': typeof PanelDigitalizacionIndexRoute
+  '/documentos/': typeof PanelDocumentosIndexRoute
   '/expedientes/': typeof PanelExpedientesIndexRoute
-  '/tramites/': typeof PanelTramitesIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
+  '/administracion': typeof PanelAdministracionRoute
+  '/archivo': typeof PanelArchivoRoute
   '/auditoria': typeof PanelAuditoriaRoute
   '/busqueda': typeof PanelBusquedaRoute
   '/calidad': typeof PanelCalidadRoute
-  '/portal': typeof PanelPortalRoute
+  '/catalogo': typeof PanelCatalogoRoute
+  '/configuracion': typeof PanelConfiguracionRoute
+  '/prestamos': typeof PanelPrestamosRoute
   '/reportes': typeof PanelReportesRoute
-  '/trazabilidad': typeof PanelTrazabilidadRoute
-  '/ventanilla': typeof PanelVentanillaRoute
+  '/retencion': typeof PanelRetencionRoute
   '/': typeof PanelIndexRoute
-  '/admin/catalogos': typeof PanelAdminCatalogosRoute
-  '/admin/usuarios': typeof PanelAdminUsuariosRoute
-  '/afiliados/$id': typeof PanelAfiliadosIdRoute
-  '/archivo/prestamos': typeof PanelArchivoPrestamosRoute
   '/digitalizacion/$id': typeof PanelDigitalizacionIdRoute
+  '/documentos/$id': typeof PanelDocumentosIdRoute
   '/expedientes/$id': typeof PanelExpedientesIdRoute
-  '/tramites/$id': typeof PanelTramitesIdRoute
-  '/tramites/catalogo': typeof PanelTramitesCatalogoRoute
-  '/afiliados': typeof PanelAfiliadosIndexRoute
-  '/archivo': typeof PanelArchivoIndexRoute
   '/digitalizacion': typeof PanelDigitalizacionIndexRoute
+  '/documentos': typeof PanelDocumentosIndexRoute
   '/expedientes': typeof PanelExpedientesIndexRoute
-  '/tramites': typeof PanelTramitesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_panel': typeof PanelRouteWithChildren
   '/login': typeof LoginRoute
+  '/_panel/administracion': typeof PanelAdministracionRoute
+  '/_panel/archivo': typeof PanelArchivoRoute
   '/_panel/auditoria': typeof PanelAuditoriaRoute
   '/_panel/busqueda': typeof PanelBusquedaRoute
   '/_panel/calidad': typeof PanelCalidadRoute
-  '/_panel/portal': typeof PanelPortalRoute
+  '/_panel/catalogo': typeof PanelCatalogoRoute
+  '/_panel/configuracion': typeof PanelConfiguracionRoute
+  '/_panel/prestamos': typeof PanelPrestamosRoute
   '/_panel/reportes': typeof PanelReportesRoute
-  '/_panel/trazabilidad': typeof PanelTrazabilidadRoute
-  '/_panel/ventanilla': typeof PanelVentanillaRoute
+  '/_panel/retencion': typeof PanelRetencionRoute
   '/_panel/': typeof PanelIndexRoute
-  '/_panel/admin/catalogos': typeof PanelAdminCatalogosRoute
-  '/_panel/admin/usuarios': typeof PanelAdminUsuariosRoute
-  '/_panel/afiliados/$id': typeof PanelAfiliadosIdRoute
-  '/_panel/archivo/prestamos': typeof PanelArchivoPrestamosRoute
   '/_panel/digitalizacion/$id': typeof PanelDigitalizacionIdRoute
+  '/_panel/documentos/$id': typeof PanelDocumentosIdRoute
   '/_panel/expedientes/$id': typeof PanelExpedientesIdRoute
-  '/_panel/tramites/$id': typeof PanelTramitesIdRoute
-  '/_panel/tramites/catalogo': typeof PanelTramitesCatalogoRoute
-  '/_panel/afiliados/': typeof PanelAfiliadosIndexRoute
-  '/_panel/archivo/': typeof PanelArchivoIndexRoute
   '/_panel/digitalizacion/': typeof PanelDigitalizacionIndexRoute
+  '/_panel/documentos/': typeof PanelDocumentosIndexRoute
   '/_panel/expedientes/': typeof PanelExpedientesIndexRoute
-  '/_panel/tramites/': typeof PanelTramitesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/login'
+    | '/administracion'
+    | '/archivo'
     | '/auditoria'
     | '/busqueda'
     | '/calidad'
-    | '/portal'
+    | '/catalogo'
+    | '/configuracion'
+    | '/prestamos'
     | '/reportes'
-    | '/trazabilidad'
-    | '/ventanilla'
-    | '/admin/catalogos'
-    | '/admin/usuarios'
-    | '/afiliados/$id'
-    | '/archivo/prestamos'
+    | '/retencion'
     | '/digitalizacion/$id'
+    | '/documentos/$id'
     | '/expedientes/$id'
-    | '/tramites/$id'
-    | '/tramites/catalogo'
-    | '/afiliados/'
-    | '/archivo/'
     | '/digitalizacion/'
+    | '/documentos/'
     | '/expedientes/'
-    | '/tramites/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
+    | '/administracion'
+    | '/archivo'
     | '/auditoria'
     | '/busqueda'
     | '/calidad'
-    | '/portal'
+    | '/catalogo'
+    | '/configuracion'
+    | '/prestamos'
     | '/reportes'
-    | '/trazabilidad'
-    | '/ventanilla'
+    | '/retencion'
     | '/'
-    | '/admin/catalogos'
-    | '/admin/usuarios'
-    | '/afiliados/$id'
-    | '/archivo/prestamos'
     | '/digitalizacion/$id'
+    | '/documentos/$id'
     | '/expedientes/$id'
-    | '/tramites/$id'
-    | '/tramites/catalogo'
-    | '/afiliados'
-    | '/archivo'
     | '/digitalizacion'
+    | '/documentos'
     | '/expedientes'
-    | '/tramites'
   id:
     | '__root__'
     | '/_panel'
     | '/login'
+    | '/_panel/administracion'
+    | '/_panel/archivo'
     | '/_panel/auditoria'
     | '/_panel/busqueda'
     | '/_panel/calidad'
-    | '/_panel/portal'
+    | '/_panel/catalogo'
+    | '/_panel/configuracion'
+    | '/_panel/prestamos'
     | '/_panel/reportes'
-    | '/_panel/trazabilidad'
-    | '/_panel/ventanilla'
+    | '/_panel/retencion'
     | '/_panel/'
-    | '/_panel/admin/catalogos'
-    | '/_panel/admin/usuarios'
-    | '/_panel/afiliados/$id'
-    | '/_panel/archivo/prestamos'
     | '/_panel/digitalizacion/$id'
+    | '/_panel/documentos/$id'
     | '/_panel/expedientes/$id'
-    | '/_panel/tramites/$id'
-    | '/_panel/tramites/catalogo'
-    | '/_panel/afiliados/'
-    | '/_panel/archivo/'
     | '/_panel/digitalizacion/'
+    | '/_panel/documentos/'
     | '/_panel/expedientes/'
-    | '/_panel/tramites/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -327,6 +279,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelIndexRouteImport
       parentRoute: typeof PanelRoute
     }
+    '/_panel/administracion': {
+      id: '/_panel/administracion'
+      path: '/administracion'
+      fullPath: '/administracion'
+      preLoaderRoute: typeof PanelAdministracionRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/archivo': {
+      id: '/_panel/archivo'
+      path: '/archivo'
+      fullPath: '/archivo'
+      preLoaderRoute: typeof PanelArchivoRouteImport
+      parentRoute: typeof PanelRoute
+    }
     '/_panel/auditoria': {
       id: '/_panel/auditoria'
       path: '/auditoria'
@@ -348,11 +314,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelCalidadRouteImport
       parentRoute: typeof PanelRoute
     }
-    '/_panel/portal': {
-      id: '/_panel/portal'
-      path: '/portal'
-      fullPath: '/portal'
-      preLoaderRoute: typeof PanelPortalRouteImport
+    '/_panel/catalogo': {
+      id: '/_panel/catalogo'
+      path: '/catalogo'
+      fullPath: '/catalogo'
+      preLoaderRoute: typeof PanelCatalogoRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/configuracion': {
+      id: '/_panel/configuracion'
+      path: '/configuracion'
+      fullPath: '/configuracion'
+      preLoaderRoute: typeof PanelConfiguracionRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/prestamos': {
+      id: '/_panel/prestamos'
+      path: '/prestamos'
+      fullPath: '/prestamos'
+      preLoaderRoute: typeof PanelPrestamosRouteImport
       parentRoute: typeof PanelRoute
     }
     '/_panel/reportes': {
@@ -362,60 +342,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelReportesRouteImport
       parentRoute: typeof PanelRoute
     }
-    '/_panel/trazabilidad': {
-      id: '/_panel/trazabilidad'
-      path: '/trazabilidad'
-      fullPath: '/trazabilidad'
-      preLoaderRoute: typeof PanelTrazabilidadRouteImport
-      parentRoute: typeof PanelRoute
-    }
-    '/_panel/ventanilla': {
-      id: '/_panel/ventanilla'
-      path: '/ventanilla'
-      fullPath: '/ventanilla'
-      preLoaderRoute: typeof PanelVentanillaRouteImport
-      parentRoute: typeof PanelRoute
-    }
-    '/_panel/admin/catalogos': {
-      id: '/_panel/admin/catalogos'
-      path: '/admin/catalogos'
-      fullPath: '/admin/catalogos'
-      preLoaderRoute: typeof PanelAdminCatalogosRouteImport
-      parentRoute: typeof PanelRoute
-    }
-    '/_panel/admin/usuarios': {
-      id: '/_panel/admin/usuarios'
-      path: '/admin/usuarios'
-      fullPath: '/admin/usuarios'
-      preLoaderRoute: typeof PanelAdminUsuariosRouteImport
-      parentRoute: typeof PanelRoute
-    }
-    '/_panel/afiliados/': {
-      id: '/_panel/afiliados/'
-      path: '/afiliados'
-      fullPath: '/afiliados/'
-      preLoaderRoute: typeof PanelAfiliadosIndexRouteImport
-      parentRoute: typeof PanelRoute
-    }
-    '/_panel/afiliados/$id': {
-      id: '/_panel/afiliados/$id'
-      path: '/afiliados/$id'
-      fullPath: '/afiliados/$id'
-      preLoaderRoute: typeof PanelAfiliadosIdRouteImport
-      parentRoute: typeof PanelRoute
-    }
-    '/_panel/archivo/': {
-      id: '/_panel/archivo/'
-      path: '/archivo'
-      fullPath: '/archivo/'
-      preLoaderRoute: typeof PanelArchivoIndexRouteImport
-      parentRoute: typeof PanelRoute
-    }
-    '/_panel/archivo/prestamos': {
-      id: '/_panel/archivo/prestamos'
-      path: '/archivo/prestamos'
-      fullPath: '/archivo/prestamos'
-      preLoaderRoute: typeof PanelArchivoPrestamosRouteImport
+    '/_panel/retencion': {
+      id: '/_panel/retencion'
+      path: '/retencion'
+      fullPath: '/retencion'
+      preLoaderRoute: typeof PanelRetencionRouteImport
       parentRoute: typeof PanelRoute
     }
     '/_panel/digitalizacion/': {
@@ -432,6 +363,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelDigitalizacionIdRouteImport
       parentRoute: typeof PanelRoute
     }
+    '/_panel/documentos/': {
+      id: '/_panel/documentos/'
+      path: '/documentos'
+      fullPath: '/documentos/'
+      preLoaderRoute: typeof PanelDocumentosIndexRouteImport
+      parentRoute: typeof PanelRoute
+    }
+    '/_panel/documentos/$id': {
+      id: '/_panel/documentos/$id'
+      path: '/documentos/$id'
+      fullPath: '/documentos/$id'
+      preLoaderRoute: typeof PanelDocumentosIdRouteImport
+      parentRoute: typeof PanelRoute
+    }
     '/_panel/expedientes/': {
       id: '/_panel/expedientes/'
       path: '/expedientes'
@@ -446,76 +391,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanelExpedientesIdRouteImport
       parentRoute: typeof PanelRoute
     }
-    '/_panel/tramites/': {
-      id: '/_panel/tramites/'
-      path: '/tramites'
-      fullPath: '/tramites/'
-      preLoaderRoute: typeof PanelTramitesIndexRouteImport
-      parentRoute: typeof PanelRoute
-    }
-    '/_panel/tramites/$id': {
-      id: '/_panel/tramites/$id'
-      path: '/tramites/$id'
-      fullPath: '/tramites/$id'
-      preLoaderRoute: typeof PanelTramitesIdRouteImport
-      parentRoute: typeof PanelRoute
-    }
-    '/_panel/tramites/catalogo': {
-      id: '/_panel/tramites/catalogo'
-      path: '/tramites/catalogo'
-      fullPath: '/tramites/catalogo'
-      preLoaderRoute: typeof PanelTramitesCatalogoRouteImport
-      parentRoute: typeof PanelRoute
-    }
   }
 }
 
 interface PanelRouteChildren {
+  PanelAdministracionRoute: typeof PanelAdministracionRoute
+  PanelArchivoRoute: typeof PanelArchivoRoute
   PanelAuditoriaRoute: typeof PanelAuditoriaRoute
   PanelBusquedaRoute: typeof PanelBusquedaRoute
   PanelCalidadRoute: typeof PanelCalidadRoute
-  PanelPortalRoute: typeof PanelPortalRoute
+  PanelCatalogoRoute: typeof PanelCatalogoRoute
+  PanelConfiguracionRoute: typeof PanelConfiguracionRoute
+  PanelPrestamosRoute: typeof PanelPrestamosRoute
   PanelReportesRoute: typeof PanelReportesRoute
-  PanelTrazabilidadRoute: typeof PanelTrazabilidadRoute
-  PanelVentanillaRoute: typeof PanelVentanillaRoute
+  PanelRetencionRoute: typeof PanelRetencionRoute
   PanelIndexRoute: typeof PanelIndexRoute
-  PanelAdminCatalogosRoute: typeof PanelAdminCatalogosRoute
-  PanelAdminUsuariosRoute: typeof PanelAdminUsuariosRoute
-  PanelAfiliadosIdRoute: typeof PanelAfiliadosIdRoute
-  PanelArchivoPrestamosRoute: typeof PanelArchivoPrestamosRoute
   PanelDigitalizacionIdRoute: typeof PanelDigitalizacionIdRoute
+  PanelDocumentosIdRoute: typeof PanelDocumentosIdRoute
   PanelExpedientesIdRoute: typeof PanelExpedientesIdRoute
-  PanelTramitesIdRoute: typeof PanelTramitesIdRoute
-  PanelTramitesCatalogoRoute: typeof PanelTramitesCatalogoRoute
-  PanelAfiliadosIndexRoute: typeof PanelAfiliadosIndexRoute
-  PanelArchivoIndexRoute: typeof PanelArchivoIndexRoute
   PanelDigitalizacionIndexRoute: typeof PanelDigitalizacionIndexRoute
+  PanelDocumentosIndexRoute: typeof PanelDocumentosIndexRoute
   PanelExpedientesIndexRoute: typeof PanelExpedientesIndexRoute
-  PanelTramitesIndexRoute: typeof PanelTramitesIndexRoute
 }
 
 const PanelRouteChildren: PanelRouteChildren = {
+  PanelAdministracionRoute: PanelAdministracionRoute,
+  PanelArchivoRoute: PanelArchivoRoute,
   PanelAuditoriaRoute: PanelAuditoriaRoute,
   PanelBusquedaRoute: PanelBusquedaRoute,
   PanelCalidadRoute: PanelCalidadRoute,
-  PanelPortalRoute: PanelPortalRoute,
+  PanelCatalogoRoute: PanelCatalogoRoute,
+  PanelConfiguracionRoute: PanelConfiguracionRoute,
+  PanelPrestamosRoute: PanelPrestamosRoute,
   PanelReportesRoute: PanelReportesRoute,
-  PanelTrazabilidadRoute: PanelTrazabilidadRoute,
-  PanelVentanillaRoute: PanelVentanillaRoute,
+  PanelRetencionRoute: PanelRetencionRoute,
   PanelIndexRoute: PanelIndexRoute,
-  PanelAdminCatalogosRoute: PanelAdminCatalogosRoute,
-  PanelAdminUsuariosRoute: PanelAdminUsuariosRoute,
-  PanelAfiliadosIdRoute: PanelAfiliadosIdRoute,
-  PanelArchivoPrestamosRoute: PanelArchivoPrestamosRoute,
   PanelDigitalizacionIdRoute: PanelDigitalizacionIdRoute,
+  PanelDocumentosIdRoute: PanelDocumentosIdRoute,
   PanelExpedientesIdRoute: PanelExpedientesIdRoute,
-  PanelTramitesIdRoute: PanelTramitesIdRoute,
-  PanelTramitesCatalogoRoute: PanelTramitesCatalogoRoute,
-  PanelAfiliadosIndexRoute: PanelAfiliadosIndexRoute,
-  PanelArchivoIndexRoute: PanelArchivoIndexRoute,
   PanelDigitalizacionIndexRoute: PanelDigitalizacionIndexRoute,
+  PanelDocumentosIndexRoute: PanelDocumentosIndexRoute,
   PanelExpedientesIndexRoute: PanelExpedientesIndexRoute,
-  PanelTramitesIndexRoute: PanelTramitesIndexRoute,
 }
 
 const PanelRouteWithChildren = PanelRoute._addFileChildren(PanelRouteChildren)

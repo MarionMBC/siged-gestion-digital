@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { BarChart3, Clock, FileBarChart, LayoutGrid } from "lucide-react";
+import { Download } from "lucide-react";
+import { toast } from "sonner";
 import { PageHeader } from "@/components/comunes/PageHeader";
-import { KpiCard } from "@/components/comunes/KpiCard";
-import { TarjetaGrafica } from "@/components/panel/TarjetaGrafica";
-import { GraficaProduccion } from "@/components/panel/GraficaProduccion";
-import { PanelReporte, type FilaReporte } from "@/components/reportes/PanelReporte";
+import { Seccion } from "@/components/comunes/Piezas";
+import { TablaDatos, type ColumnaTabla } from "@/components/comunes/TablaDatos";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -13,174 +15,321 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { estadosExpediente, estadosTramite, resolverEstado } from "@/lib/estados";
-import { useDatosStore } from "@/store/datosStore";
+import { formatearFecha, formatearNumero } from "@/lib/formato";
+import {
+  digitalizacionMensual,
+  documentosPorArea,
+  documentosPorSerie,
+  documentosPorTipo,
+  nombrePerfil,
+  nombreTipoDocumental,
+  nombreUnidad,
+  productividadPorDigitalizador,
+  proyeccionRetencion,
+  resumenCalidad,
+} from "@/nucleo/consultas";
+import { useBase } from "@/store/sigedStore";
 
 export const Route = createFileRoute("/_panel/reportes")({
+  component: Reportes,
   head: () => ({
     meta: [
-      { title: "Reportes · SIGED INPREMA" },
-      { name: "description", content: "Reportes institucionales de producción, trámites y archivo." },
-      { property: "og:title", content: "Reportes · SIGED INPREMA" },
-      {
-        property: "og:description",
-        content: "Reportes institucionales de producción, trámites y archivo.",
-      },
+      { title: "Reportes · SIGED" },
+      { name: "description", content: "Reportes de gestión documental con exportación a CSV." },
     ],
   }),
-  component: Pagina,
 });
 
-const REPORTES = [
-  { valor: "tramites_estado", etiqueta: "Trámites por estado" },
-  { valor: "tramites_tipo", etiqueta: "Trámites por tipo de servicio" },
-  { valor: "expedientes_estado", etiqueta: "Expedientes por estado de calidad" },
-  { valor: "expedientes_sede", etiqueta: "Expedientes por sede de custodia" },
-  { valor: "produccion_analista", etiqueta: "Productividad por responsable" },
-  { valor: "afiliados_departamento", etiqueta: "Afiliados por departamento" },
-];
+type Fila = Record<string, string | number>;
 
-function agrupar(
-  registros: string[],
-  catalogo?: Parameters<typeof resolverEstado>[1],
-): FilaReporte[] {
-  const conteo = new Map<string, number>();
-  registros.forEach((clave) => conteo.set(clave, (conteo.get(clave) ?? 0) + 1));
-  const total = registros.length || 1;
-  return [...conteo.entries()]
-    .map(([clave, valor]) => ({
-      clave: catalogo ? resolverEstado(clave, catalogo).etiqueta : clave,
-      valor,
-      porcentaje: (valor / total) * 100,
-    }))
-    .sort((a, b) => b.valor - a.valor);
+function descargarCsv(nombre: string, columnas: string[], filas: Fila[]) {
+  const escapar = (valor: string | number) => {
+    const texto = String(valor ?? "");
+    return /[",\n;]/.test(texto) ? `"${texto.replace(/"/g, '""')}"` : texto;
+  };
+  const contenido = [
+    columnas.join(";"),
+    ...filas.map((fila) => columnas.map((c) => escapar(fila[c] ?? "")).join(";")),
+  ].join("\r\n");
+  // BOM para que Excel en español respete los acentos.
+  const blob = new Blob([`\ufeff${contenido}`], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = `${nombre}.csv`;
+  enlace.click();
+  URL.revokeObjectURL(url);
+  toast.success(`Reporte exportado: ${nombre}.csv`);
 }
 
-function Pagina() {
-  const tramites = useDatosStore((s) => s.tramites);
-  const expedientes = useDatosStore((s) => s.expedientes);
-  const afiliados = useDatosStore((s) => s.afiliados);
-  const [reporte, setReporte] = useState("tramites_estado");
+function Reportes() {
+  const base = useBase((b) => b);
+  const [reporteId, setReporteId] = useState("avance");
+  const [desde, setDesde] = useState("");
+  const [hasta, setHasta] = useState("");
 
-  const definicion = useMemo(() => {
-    switch (reporte) {
-      case "tramites_tipo":
-        return {
-          titulo: "Trámites por tipo de servicio",
-          descripcion: "Distribución de solicitudes según el catálogo institucional de servicios.",
-          columnaClave: "Tipo de trámite",
-          columnaValor: "Solicitudes",
-          filas: agrupar(tramites.map((t) => t.tipo)),
-        };
-      case "expedientes_estado":
-        return {
-          titulo: "Expedientes por estado de calidad",
-          descripcion: "Situación de los expedientes digitales dentro del ciclo de control.",
-          columnaClave: "Estado",
-          columnaValor: "Expedientes",
-          filas: agrupar(
-            expedientes.map((e) => e.estado),
-            estadosExpediente,
-          ),
-        };
-      case "expedientes_sede":
-        return {
-          titulo: "Expedientes por sede de custodia",
-          descripcion: "Volumen resguardado en cada sede del instituto.",
-          columnaClave: "Sede",
-          columnaValor: "Expedientes",
-          filas: agrupar(expedientes.map((e) => e.ubicacionFisica.sede)),
-        };
-      case "produccion_analista":
-        return {
-          titulo: "Productividad por responsable",
-          descripcion: "Trámites bajo responsabilidad de cada analista institucional.",
-          columnaClave: "Responsable",
-          columnaValor: "Trámites",
-          filas: agrupar(tramites.map((t) => t.responsable)).slice(0, 12),
-        };
-      case "afiliados_departamento":
-        return {
-          titulo: "Afiliados por departamento",
-          descripcion: "Cobertura territorial del padrón de afiliados.",
-          columnaClave: "Departamento",
-          columnaValor: "Afiliados",
-          filas: agrupar(afiliados.map((a) => a.departamento)),
-        };
-      default:
-        return {
-          titulo: "Trámites por estado",
-          descripcion: "Situación actual de las solicitudes en la bandeja institucional.",
-          columnaClave: "Estado",
-          columnaValor: "Trámites",
-          filas: agrupar(
-            tramites.map((t) => t.estado),
-            estadosTramite,
-          ),
-        };
-    }
-  }, [reporte, tramites, expedientes, afiliados]);
+  const documentosFiltrados = useMemo(
+    () =>
+      base.documentos.filter((d) => {
+        if (desde && d.fechaDigitalizacion < desde) return false;
+        if (hasta && d.fechaDigitalizacion > `${hasta}T23:59:59.999Z`) return false;
+        return true;
+      }),
+    [base.documentos, desde, hasta],
+  );
 
-  const slaPromedio =
-    tramites.reduce((acc, t) => acc + t.slaPorcentaje, 0) / Math.max(1, tramites.length);
-  const diasPromedio =
-    tramites.reduce((acc, t) => acc + t.diasTranscurridos, 0) / Math.max(1, tramites.length);
+  const reportes: Array<{
+    clave: string;
+    nombre: string;
+    descripcion: string;
+    columnas: string[];
+    filas: Fila[];
+  }> = [
+    {
+      clave: "avance",
+      nombre: "Avance de digitalización",
+      descripcion: "Documentos cargados, validados y archivados por mes.",
+      columnas: ["mes", "digitalizados", "validados", "archivados"],
+      filas: digitalizacionMensual(base) as unknown as Fila[],
+    },
+    {
+      clave: "periodo",
+      nombre: "Documentos por período",
+      descripcion: "Detalle de los documentos en el rango de fechas seleccionado.",
+      columnas: ["codigo", "titulo", "tipo", "area", "estado", "fecha"],
+      filas: documentosFiltrados.map((d) => ({
+        codigo: d.codigo,
+        titulo: d.titulo,
+        tipo: nombreTipoDocumental(base, d.tipoDocumentalId),
+        area: nombreUnidad(base, d.unidadId),
+        estado: d.estado,
+        fecha: formatearFecha(d.fechaDigitalizacion),
+      })),
+    },
+    {
+      clave: "productividad",
+      nombre: "Productividad por digitalizador",
+      descripcion: "Volumen cargado por cada operador.",
+      columnas: ["digitalizador", "documentos"],
+      filas: productividadPorDigitalizador(base) as unknown as Fila[],
+    },
+    {
+      clave: "calidad",
+      nombre: "Control de calidad",
+      descripcion: "Resultado de cada revisión registrada.",
+      columnas: ["documento", "resultado", "revisor", "motivo", "fecha"],
+      filas: base.revisiones.map((r) => ({
+        documento: base.documentos.find((d) => d.id === r.documentoId)?.codigo ?? r.documentoId,
+        resultado: r.resultado,
+        revisor: nombrePerfil(base, r.revisorId),
+        motivo: r.motivo,
+        fecha: formatearFecha(r.revisadaEn),
+      })),
+    },
+    {
+      clave: "expedientes",
+      nombre: "Expedientes completos e incompletos",
+      descripcion: "Completitud calculada sobre el checklist obligatorio.",
+      columnas: ["codigo", "titulo", "estado", "completitud", "area"],
+      filas: base.expedientes.map((e) => ({
+        codigo: e.codigo,
+        titulo: e.titulo,
+        estado: e.estado,
+        completitud: `${e.completitud}%`,
+        area: nombreUnidad(base, e.unidadId),
+      })),
+    },
+    {
+      clave: "area",
+      nombre: "Documentos por área",
+      descripcion: "Volumen por unidad organizativa responsable.",
+      columnas: ["nombre", "cantidad"],
+      filas: documentosPorArea(base) as unknown as Fila[],
+    },
+    {
+      clave: "serie",
+      nombre: "Documentos por serie",
+      descripcion: "Volumen por serie documental.",
+      columnas: ["nombre", "cantidad"],
+      filas: documentosPorSerie(base) as unknown as Fila[],
+    },
+    {
+      clave: "tipo",
+      nombre: "Documentos por tipo documental",
+      descripcion: "Volumen por tipo.",
+      columnas: ["nombre", "cantidad"],
+      filas: documentosPorTipo(base) as unknown as Fila[],
+    },
+    {
+      clave: "archivo",
+      nombre: "Archivo físico",
+      descripcion: "Ocupación de cajas y carpetas.",
+      columnas: ["codigo", "nivel", "estado", "documentos"],
+      filas: base.ubicaciones
+        .filter((u) => u.nivel === "caja" || u.nivel === "carpeta")
+        .map((u) => ({
+          codigo: u.codigoCompleto,
+          nivel: u.nivel,
+          estado: u.estado,
+          documentos: base.documentos.filter((d) => d.ubicacionId === u.id).length,
+        })),
+    },
+    {
+      clave: "prestamos",
+      nombre: "Préstamos",
+      descripcion: "Todos los movimientos físicos registrados.",
+      columnas: ["objeto", "estado", "solicitante", "salida", "compromiso", "devolucion"],
+      filas: base.movimientos.map((m) => ({
+        objeto: m.objetoDescripcion,
+        estado: m.estado,
+        solicitante: nombrePerfil(base, m.solicitanteId),
+        salida: m.fechaSalida ? formatearFecha(m.fechaSalida) : "",
+        compromiso: formatearFecha(m.fechaCompromiso),
+        devolucion: m.fechaDevolucion ? formatearFecha(m.fechaDevolucion) : "",
+      })),
+    },
+    {
+      clave: "vencidos",
+      nombre: "Préstamos vencidos",
+      descripcion: "Sin devolución pasada la fecha comprometida.",
+      columnas: ["objeto", "solicitante", "compromiso"],
+      filas: base.movimientos
+        .filter((m) => m.estado === "vencido")
+        .map((m) => ({
+          objeto: m.objetoDescripcion,
+          solicitante: nombrePerfil(base, m.solicitanteId),
+          compromiso: formatearFecha(m.fechaCompromiso),
+        })),
+    },
+    {
+      clave: "retencion",
+      nombre: "Retención documental",
+      descripcion: "Documentos ordenados por proximidad al fin del plazo de gestión.",
+      columnas: ["codigo", "titulo", "serie", "fechaTransferencia", "diasRestantes", "disposicion"],
+      filas: proyeccionRetencion(base)
+        .slice(0, 400)
+        .map((p) => ({
+          codigo: p.codigo,
+          titulo: p.titulo,
+          serie: p.serie,
+          fechaTransferencia: formatearFecha(p.fechaTransferencia),
+          diasRestantes: p.diasRestantes,
+          disposicion: p.disposicion,
+        })),
+    },
+    {
+      clave: "auditoria",
+      nombre: "Auditoría",
+      descripcion: "Bitácora completa de eventos.",
+      columnas: ["fecha", "usuario", "accion", "entidad", "modulo", "resultado", "contexto"],
+      filas: base.auditoria.slice(0, 500).map((a) => ({
+        fecha: formatearFecha(a.fecha),
+        usuario: a.usuarioNombre,
+        accion: a.accion,
+        entidad: a.entidad,
+        modulo: a.modulo,
+        resultado: a.resultado,
+        contexto: a.contexto,
+      })),
+    },
+  ];
+
+  const reporte = reportes.find((r) => r.clave === reporteId) ?? reportes[0]!;
+  const calidad = resumenCalidad(base);
+
+  const columnas: Array<ColumnaTabla<Fila>> = reporte.columnas.map((clave) => ({
+    clave,
+    titulo: clave.charAt(0).toUpperCase() + clave.slice(1).replace(/([A-Z])/g, " $1"),
+    orden: (fila) => fila[clave] ?? "",
+    celda: (fila) => <span className="text-xs">{String(fila[clave] ?? "")}</span>,
+  }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
-        titulo="Reportes institucionales"
-        descripcion="Consolidados de producción documental, gestión de trámites y cobertura del padrón."
-        migas={[{ etiqueta: "Control" }, { etiqueta: "Reportes" }]}
+        titulo="Reportes"
+        descripcion="Doce reportes de gestión, todos calculados sobre los datos vivos del sistema."
+        migas={[{ etiqueta: "Inicio", href: "/" }, { etiqueta: "Reportes" }]}
         acciones={
-          <Select value={reporte} onValueChange={setReporte}>
-            <SelectTrigger className="w-72" aria-label="Reporte">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {REPORTES.map((r) => (
-                <SelectItem key={r.valor} value={r.valor}>
-                  {r.etiqueta}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Button
+            className="gap-1.5"
+            onClick={() => descargarCsv(reporte.clave, reporte.columnas, reporte.filas)}
+          >
+            <Download className="size-4" aria-hidden="true" />
+            Exportar CSV
+          </Button>
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard etiqueta="Trámites analizados" valor={tramites.length} icono={FileBarChart} />
-        <KpiCard etiqueta="Expedientes digitales" valor={expedientes.length} icono={LayoutGrid} />
-        <KpiCard
-          etiqueta="Cumplimiento de plazo"
-          valor={slaPromedio}
-          decimales={1}
-          sufijo="%"
-          icono={BarChart3}
-          destacada
-        />
-        <KpiCard
-          etiqueta="Días promedio en gestión"
-          valor={diasPromedio}
-          decimales={1}
-          icono={Clock}
-        />
+      <div className="grid gap-4 sm:grid-cols-4">
+        <Seccion titulo="Documentos" descripcion="Total en el sistema.">
+          <p className="num font-display text-2xl font-semibold">
+            {formatearNumero(base.documentos.length)}
+          </p>
+        </Seccion>
+        <Seccion titulo="Expedientes" descripcion="Total abiertos y cerrados.">
+          <p className="num font-display text-2xl font-semibold">
+            {formatearNumero(base.expedientes.length)}
+          </p>
+        </Seccion>
+        <Seccion titulo="Tasa de aprobación" descripcion="Control de calidad.">
+          <p className="num font-display text-2xl font-semibold">{calidad.tasaAprobacion}%</p>
+        </Seccion>
+        <Seccion titulo="Eventos auditados" descripcion="Bitácora acumulada.">
+          <p className="num font-display text-2xl font-semibold">
+            {formatearNumero(base.auditoria.length)}
+          </p>
+        </Seccion>
       </div>
 
-      <PanelReporte
-        titulo={definicion.titulo}
-        descripcion={definicion.descripcion}
-        columnaClave={definicion.columnaClave}
-        columnaValor={definicion.columnaValor}
-        filas={definicion.filas}
-      />
+      <Seccion titulo="Selección del reporte" descripcion={reporte.descripcion}>
+        <div className="grid gap-3 md:grid-cols-3">
+          <div className="space-y-1.5">
+            <Label>Reporte</Label>
+            <Select value={reporteId} onValueChange={setReporteId}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {reportes.map((r) => (
+                  <SelectItem key={r.clave} value={r.clave}>
+                    {r.nombre}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="desde-rep">Desde (aplica a «por período»)</Label>
+            <Input
+              id="desde-rep"
+              type="date"
+              value={desde}
+              onChange={(e) => setDesde(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="hasta-rep">Hasta</Label>
+            <Input
+              id="hasta-rep"
+              type="date"
+              value={hasta}
+              onChange={(e) => setHasta(e.target.value)}
+            />
+          </div>
+        </div>
+      </Seccion>
 
-      <TarjetaGrafica
-        titulo="Producción documental"
-        descripcion="Folios digitalizados, validados y archivados en los últimos 12 meses"
-      >
-        <GraficaProduccion />
-      </TarjetaGrafica>
+      <TablaDatos
+        filas={reporte.filas}
+        columnas={columnas}
+        claveFila={(fila) => JSON.stringify(fila).slice(0, 80)}
+        porPagina={15}
+        vacio={{
+          titulo: "Sin datos",
+          descripcion: "Este reporte no arroja filas con los filtros actuales.",
+        }}
+      />
     </div>
   );
 }

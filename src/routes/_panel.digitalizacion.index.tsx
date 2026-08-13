@@ -1,11 +1,23 @@
-import { useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { Layers, ScanLine, Search, Timer } from "lucide-react";
+import { useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Plus, ScanLine } from "lucide-react";
 import { PageHeader } from "@/components/comunes/PageHeader";
-import { KpiCard } from "@/components/comunes/KpiCard";
-import { EmptyState } from "@/components/comunes/EmptyState";
-import { TarjetaLote } from "@/components/digitalizacion/TarjetaLote";
+import { StatusBadge } from "@/components/comunes/StatusBadge";
+import { TablaDatos, type ColumnaTabla } from "@/components/comunes/TablaDatos";
+import { Seccion } from "@/components/comunes/Piezas";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
 import {
   Select,
   SelectContent,
@@ -13,120 +25,324 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useDatosStore } from "@/store/datosStore";
-import { SEDES } from "@/data/catalogos";
+import { Textarea } from "@/components/ui/textarea";
+import { estadosLote, estadosPrioridad } from "@/lib/estados";
+import { formatearFecha, formatearNumero } from "@/lib/formato";
+import { codigoUbicacion, nombreNodo, nombrePerfil, nombreUnidad } from "@/nucleo/consultas";
+import {
+  ESTADOS_LOTE,
+  PRIORIDADES,
+  type LoteDigitalizacion,
+  type Prioridad,
+} from "@/nucleo/modelo";
+import { puede } from "@/nucleo/permisos";
+import { crearLote } from "@/nucleo/repositorio";
+import { useSesionStore } from "@/store/sesionStore";
+import { useBase, useSigedStore } from "@/store/sigedStore";
 
 export const Route = createFileRoute("/_panel/digitalizacion/")({
+  component: Digitalizacion,
   head: () => ({
     meta: [
-      { title: "Digitalización · SIGED INPREMA" },
-      { name: "description", content: "Lotes de escaneo, indexación y control de avance." },
-      { property: "og:title", content: "Digitalización · SIGED INPREMA" },
-      { property: "og:description", content: "Lotes de escaneo, indexación y control de avance." },
+      { title: "Digitalización · SIGED" },
+      { name: "description", content: "Lotes de digitalización, carga de archivos y avance." },
     ],
   }),
-  component: Pagina,
 });
 
-function Pagina() {
-  const lotes = useDatosStore((s) => s.lotes);
-  const [texto, setTexto] = useState("");
-  const [estado, setEstado] = useState("todos");
-  const [sede, setSede] = useState("todas");
+function Digitalizacion() {
+  const base = useBase((b) => b);
+  const navegar = useNavigate();
+  const rol = useSesionStore((s) => s.rol);
 
-  const filtrados = useMemo(
-    () =>
-      lotes.filter((l) => {
-        const q = texto.trim().toLowerCase();
-        const coincide =
-          !q ||
-          l.id.toLowerCase().includes(q) ||
-          l.cajaId.toLowerCase().includes(q) ||
-          l.departamento.toLowerCase().includes(q) ||
-          l.municipio.toLowerCase().includes(q);
-        return (
-          coincide &&
-          (estado === "todos" || l.estado === estado) &&
-          (sede === "todas" || l.sede === sede)
+  const documentosPorLote = new Map<string, number>();
+  for (const documento of base.documentos) {
+    if (!documento.loteId) continue;
+    documentosPorLote.set(documento.loteId, (documentosPorLote.get(documento.loteId) ?? 0) + 1);
+  }
+
+  const columnas: Array<ColumnaTabla<LoteDigitalizacion>> = [
+    {
+      clave: "codigo",
+      titulo: "Lote",
+      orden: (l) => l.codigo,
+      celda: (l) => <span className="num text-xs font-medium">{l.codigo}</span>,
+    },
+    {
+      clave: "estado",
+      titulo: "Estado",
+      orden: (l) => ESTADOS_LOTE.indexOf(l.estado),
+      celda: (l) => <StatusBadge estado={l.estado} catalogo={estadosLote} />,
+    },
+    {
+      clave: "avance",
+      titulo: "Avance",
+      orden: (l) => (documentosPorLote.get(l.id) ?? 0) / Math.max(1, l.documentosEsperados),
+      celda: (l) => {
+        const cargados = documentosPorLote.get(l.id) ?? 0;
+        const porcentaje = Math.min(
+          100,
+          Math.round((cargados / Math.max(1, l.documentosEsperados)) * 100),
         );
-      }),
-    [lotes, texto, estado, sede],
-  );
+        return (
+          <div className="flex items-center gap-2">
+            <Progress value={porcentaje} className="h-1.5 w-24" />
+            <span className="num text-xs text-muted-foreground">
+              {cargados}/{l.documentosEsperados}
+            </span>
+          </div>
+        );
+      },
+    },
+    {
+      clave: "prioridad",
+      titulo: "Prioridad",
+      compacta: true,
+      orden: (l) => l.prioridad,
+      celda: (l) => <StatusBadge estado={l.prioridad} catalogo={estadosPrioridad} />,
+    },
+    {
+      clave: "unidad",
+      titulo: "Área origen",
+      compacta: true,
+      celda: (l) => <span className="text-xs">{nombreUnidad(base, l.unidadOrigenId)}</span>,
+    },
+    {
+      clave: "serie",
+      titulo: "Serie",
+      compacta: true,
+      celda: (l) => <span className="text-xs">{nombreNodo(base, l.nodoClasificacionId)}</span>,
+    },
+    {
+      clave: "ubicacion",
+      titulo: "Ubicación",
+      compacta: true,
+      celda: (l) => (
+        <span className="num text-xs text-muted-foreground">
+          {codigoUbicacion(base, l.ubicacionId)}
+        </span>
+      ),
+    },
+    {
+      clave: "responsable",
+      titulo: "Responsable",
+      compacta: true,
+      celda: (l) => <span className="text-xs">{nombrePerfil(base, l.responsableId)}</span>,
+    },
+    {
+      clave: "fecha",
+      titulo: "Fecha",
+      alineacion: "derecha",
+      orden: (l) => l.fecha,
+      celda: (l) => (
+        <span className="num text-xs text-muted-foreground">{formatearFecha(l.fecha)}</span>
+      ),
+    },
+  ];
 
-  const requeridas = lotes.reduce((a, l) => a + l.fichasRequeridas, 0);
-  const digitalizadas = lotes.reduce((a, l) => a + l.fichasDigitalizadas, 0);
-  const enProceso = lotes.filter((l) => l.estado === "en_proceso" || l.estado === "abierto").length;
-  const avance = requeridas === 0 ? 0 : (digitalizadas / requeridas) * 100;
+  const enCurso = base.lotes.filter((l) => l.estado !== "archivado");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
         titulo="Digitalización"
-        descripcion="Lotes de escaneo, indexación y control de avance por estación documental."
-        migas={[{ etiqueta: "Expedientes" }, { etiqueta: "Digitalización" }]}
+        descripcion="Un solo flujo de entrada: el lote define de dónde viene el papel y a dónde vuelve."
+        migas={[{ etiqueta: "Inicio", href: "/" }, { etiqueta: "Digitalización" }]}
+        acciones={puede(rol, "digitalizacion", "crear") ? <DialogoNuevoLote /> : undefined}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard etiqueta="Lotes registrados" valor={lotes.length} icono={Layers} />
-        <KpiCard etiqueta="Lotes en proceso" valor={enProceso} icono={ScanLine} />
-        <KpiCard etiqueta="Fichas digitalizadas" valor={digitalizadas} icono={ScanLine} />
-        <KpiCard etiqueta="Avance global" valor={avance} decimales={1} sufijo="%" icono={Timer} destacada />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Seccion titulo="Lotes en curso" descripcion="Sin archivar todavía.">
+          <p className="num font-display text-3xl font-semibold">
+            {formatearNumero(enCurso.length)}
+          </p>
+        </Seccion>
+        <Seccion titulo="Documentos cargados" descripcion="Total en todos los lotes.">
+          <p className="num font-display text-3xl font-semibold">
+            {formatearNumero(base.documentos.filter((d) => d.loteId).length)}
+          </p>
+        </Seccion>
+        <Seccion titulo="Pendientes de indexación" descripcion="Requieren metadatos.">
+          <p className="num font-display text-3xl font-semibold">
+            {formatearNumero(
+              base.documentos.filter(
+                (d) => d.estado === "pendiente_indexacion" || d.estado === "cargado",
+              ).length,
+            )}
+          </p>
+        </Seccion>
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            placeholder="Buscar por lote, caja, departamento o municipio"
-            className="pl-9"
-            aria-label="Buscar lotes"
-          />
-        </div>
-        <Select value={estado} onValueChange={setEstado}>
-          <SelectTrigger className="sm:w-48" aria-label="Estado del lote">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="todos">Todos los estados</SelectItem>
-            <SelectItem value="abierto">Abierto</SelectItem>
-            <SelectItem value="en_proceso">En proceso</SelectItem>
-            <SelectItem value="en_calidad">En calidad</SelectItem>
-            <SelectItem value="cerrado">Cerrado</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={sede} onValueChange={setSede}>
-          <SelectTrigger className="sm:w-48" aria-label="Sede">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="todas">Todas las sedes</SelectItem>
-            {SEDES.map((s) => (
-              <SelectItem key={s} value={s}>
-                {s}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <TablaDatos
+        filas={base.lotes}
+        columnas={columnas}
+        claveFila={(l) => l.id}
+        onFila={(l) => void navegar({ to: `/digitalizacion/${l.id}` as never })}
+        ordenInicial={{ clave: "fecha", ascendente: false }}
+        vacio={{ titulo: "Sin lotes", descripcion: "Cree un lote para comenzar a digitalizar." }}
+      />
 
-      {filtrados.length === 0 ? (
-        <EmptyState
-          icono={ScanLine}
-          titulo="Sin lotes que coincidan"
-          descripcion="Ajuste los filtros de búsqueda para ver otros lotes de digitalización."
-        />
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {filtrados.map((lote) => (
-            <TarjetaLote key={lote.id} lote={lote} />
-          ))}
-        </div>
-      )}
+      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <ScanLine className="size-3.5" aria-hidden="true" />
+        Formatos admitidos: {base.configuraciones[0]?.formatosPermitidos.join(", ")} · Tamaño máximo{" "}
+        {base.configuraciones[0]?.tamanoMaximoMB} MB por archivo.
+      </p>
     </div>
+  );
+}
+
+function DialogoNuevoLote() {
+  const base = useBase((b) => b);
+  const ejecutar = useSigedStore((s) => s.ejecutar);
+  const [abierto, setAbierto] = useState(false);
+  const [unidad, setUnidad] = useState("");
+  const [serie, setSerie] = useState("");
+  const [ubicacion, setUbicacion] = useState("");
+  const [responsable, setResponsable] = useState(base.perfiles[0]?.id ?? "");
+  const [prioridad, setPrioridad] = useState<Prioridad>("normal");
+  const [esperados, setEsperados] = useState(20);
+  const [observaciones, setObservaciones] = useState("");
+
+  const series = base.clasificacion.filter((c) => c.nivel === "serie" || c.nivel === "subserie");
+  const cajas = base.ubicaciones.filter((u) => u.nivel === "caja");
+  const correlativo = base.lotes.length + 1;
+
+  return (
+    <Dialog open={abierto} onOpenChange={setAbierto}>
+      <DialogTrigger asChild>
+        <Button size="sm" className="gap-1.5">
+          <Plus className="size-4" aria-hidden="true" />
+          Nuevo lote
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Nuevo lote de digitalización</DialogTitle>
+          <DialogDescription>
+            El lote registra de dónde salió el papel y dónde debe volver al terminar.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label>Área origen</Label>
+            <Select value={unidad} onValueChange={setUnidad}>
+              <SelectTrigger>
+                <SelectValue placeholder="Seleccione" />
+              </SelectTrigger>
+              <SelectContent>
+                {base.unidades.map((u) => (
+                  <SelectItem key={u.id} value={u.id}>
+                    {u.nombre}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label>Serie documental</Label>
+            <Select value={serie} onValueChange={setSerie}>
+              <SelectTrigger>
+                <SelectValue placeholder="Seleccione" />
+              </SelectTrigger>
+              <SelectContent>
+                {series.map((s) => (
+                  <SelectItem key={s.id} value={s.id}>
+                    {s.nombre}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label>Ubicación de origen</Label>
+            <Select value={ubicacion} onValueChange={setUbicacion}>
+              <SelectTrigger>
+                <SelectValue placeholder="Caja" />
+              </SelectTrigger>
+              <SelectContent>
+                {cajas.slice(0, 100).map((u) => (
+                  <SelectItem key={u.id} value={u.id}>
+                    {u.codigoCompleto}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label>Responsable</Label>
+            <Select value={responsable} onValueChange={setResponsable}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {base.perfiles.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    {p.nombre}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label>Prioridad</Label>
+            <Select value={prioridad} onValueChange={(v) => setPrioridad(v as Prioridad)}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PRIORIDADES.map((p) => (
+                  <SelectItem key={p} value={p}>
+                    {estadosPrioridad[p]?.etiqueta ?? p}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="esperados">Documentos esperados</Label>
+            <Input
+              id="esperados"
+              type="number"
+              min={1}
+              value={esperados}
+              onChange={(e) => setEsperados(Number(e.target.value))}
+            />
+          </div>
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="obs-lote">Observaciones</Label>
+            <Textarea
+              id="obs-lote"
+              rows={2}
+              value={observaciones}
+              onChange={(e) => setObservaciones(e.target.value)}
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button
+            onClick={() => {
+              ejecutar(
+                (c) =>
+                  crearLote(c, {
+                    codigo: `LOT-2026-${String(correlativo).padStart(3, "0")}`,
+                    fecha: new Date().toISOString(),
+                    unidadOrigenId: unidad || undefined,
+                    responsableId: responsable,
+                    nodoClasificacionId: serie || undefined,
+                    ubicacionId: ubicacion || undefined,
+                    prioridad,
+                    documentosEsperados: esperados,
+                    observaciones,
+                  }),
+                "Lote creado",
+              );
+              setAbierto(false);
+            }}
+          >
+            Crear lote
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
